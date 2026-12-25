@@ -1,5 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { jobs } from "@/lib/paths";
 import { bookText } from "./support/book";
 import { emulatorToken, startStack } from "./support/stack";
 
@@ -53,6 +54,59 @@ it("reads a long scan in parts, tries again after a failure, and makes a normal 
   const { paragraphs: text } = await call("GET", `/chapters/${chapters[0].id}/text`);
   expect(JSON.stringify(text)).not.toContain("RUNNING HEADER");
 }, 120_000);
+
+it("shows how much of each chapter is ready while its games are made", async () => {
+  stack.services.thinkMs = 250;
+  const { documentId, upload } = await call("POST", "/documents/upload", { fileName: "bees.txt", fileSize: bookText.length });
+  await fetch(stack.base + upload.url, { method: "PUT", headers: { ...headers, ...upload.headers }, body: bookText });
+  await call("POST", "/documents/process", { documentId });
+  const overall: number[] = [];
+  const percents = new Map<number, number[]>();
+  let doc;
+  do {
+    await new Promise((r) => setTimeout(r, 60));
+    doc = await call("GET", `/documents/${documentId}/status`);
+    overall.push(doc.processingProgress);
+    for (const c of doc.chaptersInProgress) percents.set(c.chapterNumber, [...(percents.get(c.chapterNumber) ?? []), c.percent]);
+  } while (!["completed", "failed"].includes(doc.processingStatus));
+  stack.services.thinkMs = 0;
+  expect(doc).toMatchObject({ processingStatus: "completed", processingProgress: 100, readyChapters: 2, chaptersInProgress: [] });
+  expect(overall).toEqual([...overall].sort((a, b) => a - b));
+  for (const chapter of [1, 2]) {
+    const seen = percents.get(chapter)!;
+    expect(seen).toEqual([...seen].sort((a, b) => a - b));
+    expect(new Set(seen).size).toBeGreaterThan(3);
+    expect(Math.max(...seen)).toBeLessThanOrEqual(100);
+  }
+}, 60_000);
+
+it("makes two of a reader's books at a time and starts the rest by itself", async () => {
+  stack.services.thinkMs = 150;
+  const ids: string[] = [];
+  const file = new TextEncoder().encode(bookText);
+  for (let i = 0; i < 4; i++) {
+    const who = { Authorization: `Bearer ${emulatorToken("shelf")}` };
+    const post = (path: string, body: unknown) => fetch(`${stack.base}/api${path}`, { method: "POST", headers: who, body: JSON.stringify(body) }).then((r) => r.json());
+    const { documentId, upload } = await post("/documents/upload", { fileName: `Book ${i + 1}.txt`, fileSize: file.length });
+    await fetch(stack.base + upload.url, { method: "PUT", headers: { ...who, ...upload.headers }, body: file });
+    await post("/documents/process", { documentId });
+    ids.push(documentId);
+  }
+  let most = 0;
+  // Only the jobs are watched, because looking at a book also restarts it when it has stalled.
+  for (let i = 0; i < 500; i++) {
+    const running = await jobs().where("uid", "==", "shelf").where("status", "==", "running").get();
+    most = Math.max(most, running.size);
+    const left = await jobs().where("uid", "==", "shelf").where("status", "in", ["queued", "running"]).get();
+    if (left.empty) break;
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  stack.services.thinkMs = 0;
+  const docs: { id: string; processingStatus: string }[] = (await fetch(`${stack.base}/api/documents?limit=10`, { headers: { Authorization: `Bearer ${emulatorToken("shelf")}` } }).then((r) => r.json())).documents;
+  expect(docs.map((d) => d.processingStatus)).toEqual(Array(4).fill("completed"));
+  expect(docs.map((d) => d.id).sort()).toEqual([...ids].sort());
+  expect(most).toBe(2);
+}, 60_000);
 
 it("refuses scans that are too long, or over the day's limit, before paying for them", async () => {
   const before = stack.services.calls.length;

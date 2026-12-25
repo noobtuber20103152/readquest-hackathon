@@ -10,6 +10,8 @@ import type { ProcessingStatus } from "@/lib/types";
 
 const STAGES: ProcessingStatus[] = ["extracting", "detecting_chapters", "generating_content", "generating_embeddings"];
 
+const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
+
 export default function Book() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, error, refetch } = useBook(id);
@@ -37,7 +39,7 @@ export default function Book() {
         <Cover doc={doc} size={84} />
         <View style={{ flex: 1 }}>
           <T kind="title" style={{ fontSize: 26, lineHeight: 32 }}>{doc.title}</T>
-          <T kind="small">{[doc.totalPages && `${doc.totalPages} pages`, doc.totalChapters && `${doc.totalChapters} chapters`].filter(Boolean).join(", ") || doc.originalFileName}</T>
+          <T kind="small">{[doc.totalPages && count(doc.totalPages, "page"), doc.totalChapters && count(doc.totalChapters, "chapter")].filter(Boolean).join(", ") || doc.originalFileName}</T>
         </View>
       </View>
       {remove.error || retry.error ? <Notice>{messageOf(remove.error ?? retry.error)}</Notice> : null}
@@ -48,14 +50,25 @@ export default function Book() {
         </>
       ) : isWorking(doc) ? (
         <View style={st.card}>
-          <T kind="heading">Getting your book ready</T>
-          <T style={{ color: color.soft, marginBottom: 14 }}>This takes a few minutes for a long book. You can leave this screen and come back.</T>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+            <T kind="heading">Getting your book ready</T>
+            <T kind="heading" style={{ color: color.soft }}>{doc.processingProgress}%</T>
+          </View>
+          <T style={{ color: color.soft, marginBottom: 14 }}>{doc.processingStatus === "queued" ? "Waiting for its turn. Two books are made at a time, and this one starts by itself." : "This takes a few minutes for a long book. You can leave this screen and come back."}</T>
           <Bar label="Processing" value={doc.processingProgress} tint={color.gold} />
           <View style={{ marginTop: 16, gap: 10 }}>
             {STAGES.map((k, i) => (
-              <View key={k} style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-                <Icon name={i < stage ? "check-circle" : i === stage ? "progress-clock" : "circle-outline"} tint={i < stage ? color.leaf : i === stage ? color.ribbon : color.soft} />
-                <T kind={i === stage ? "strong" : "body"}>{k === "extracting" && doc.scanned ? "Reading the scanned pages" : STAGE[k]}{k === "generating_content" && i === stage && doc.totalChapters ? `, ${doc.readyChapters} of ${doc.totalChapters} chapters` : ""}</T>
+              <View key={k} style={{ gap: 8 }}>
+                <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+                  <Icon name={i < stage ? "check-circle" : i === stage ? "progress-clock" : "circle-outline"} tint={i < stage ? color.leaf : i === stage ? color.ribbon : color.soft} />
+                  <T kind={i === stage ? "strong" : "body"}>{k === "extracting" && doc.scanned ? "Reading the scanned pages" : STAGE[k]}{k === "generating_content" && i === stage && doc.totalChapters ? `, ${doc.readyChapters} of ${count(doc.totalChapters, "chapter")} ready` : ""}</T>
+                </View>
+                {k === "generating_content" && i === stage ? doc.chaptersInProgress?.map((c) => (
+                  <View key={c.chapterNumber} style={{ marginLeft: 32, gap: 4 }}>
+                    <View style={{ flexDirection: "row", justifyContent: "space-between" }}><T kind="small">Chapter {c.chapterNumber}</T><T kind="small">{c.percent}%</T></View>
+                    <Bar height={6} label={`Chapter ${c.chapterNumber} games`} value={c.percent} tint={color.gold} />
+                  </View>
+                )) : null}
               </View>
             ))}
           </View>
@@ -63,7 +76,7 @@ export default function Book() {
       ) : (
         <>
           <Bar label="Book progress" value={doc.completionPercentage} />
-          <T kind="small" style={{ marginTop: 4 }}>{doc.completedChapters} of {doc.totalChapters} chapters done</T>
+          <T kind="small" style={{ marginTop: 4 }}>{doc.completedChapters} of {count(doc.totalChapters, "chapter")} done</T>
           <T kind="heading" style={s.section}>Chapters</T>
           {chapters.map((c) => {
             const locked = c.status === "locked";

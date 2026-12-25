@@ -14,6 +14,8 @@ export interface Doc {
   totalChapters: number;
   completedChapters: number;
   readyChapters: number;
+  /** Chapters whose games are being made now. Missing from an older API. */
+  chaptersInProgress?: { chapterNumber: number; percent: number }[];
   completionPercentage: number;
   currentChapterId: string | null;
   processingStatus: ProcessingStatus;

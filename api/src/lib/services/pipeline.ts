@@ -84,24 +84,41 @@ export async function runDocumentJob({ uid, targetId: documentId, checkpoint, pr
   const all = (await chapters(uid, documentId).orderBy("chapterNumber").get()).docs;
   const pending = all.filter((d) => d.data().processingStatus !== "ready");
   let ready = all.length - pending.length;
-  if (pending.length) await report("generating_content", 22 + (ready / all.length) * 60, { readyChapters: ready });
+  const making = new Map<number, number>(); // Chapter number to how much of it is done, from 0 to 1.
+  let saving: Promise<unknown> = Promise.resolve();
+  /** Saves one at a time, so an older number never lands on top of a newer one. A missed update doesn't matter. */
+  const showProgress = () => {
+    const partly = [...making.values()].reduce((a, b) => a + b, 0);
+    const percent = 22 + ((ready + partly) / all.length) * 60;
+    const chaptersInProgress = [...making].sort(([a], [b]) => a - b).map(([chapterNumber, done]) => ({ chapterNumber, percent: Math.round(done * 100) }));
+    const chaptersReady = ready;
+    return (saving = saving.then(() => report("generating_content", percent, { readyChapters: chaptersReady, chaptersInProgress })).catch(() => {}));
+  };
   const failures: unknown[] = [];
   await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
     for (let next = pending.shift(); next && !failures.length; next = pending.shift()) {
       try {
         checkpoint();
-        await generateChapter(uid, next.id);
+        const number = next.data().chapterNumber as number;
+        making.set(number, 0);
+        void showProgress();
+        await generateChapter(uid, next.id, false, (done) => {
+          making.set(number, done);
+          void showProgress();
+        });
+        making.delete(number);
         ready++;
         await progressed();
-        await report("generating_content", 22 + (ready / all.length) * 60, { readyChapters: ready });
+        await showProgress();
       } catch (e) {
         failures.push(e); // Let the other worker finish and save its chapter before stopping.
       }
     }
   }));
+  await saving;
   if (failures.length) throw failures[0];
 
-  await report("generating_embeddings", 84);
+  await report("generating_embeddings", 84, { chaptersInProgress: [] });
   for (const [i, d] of all.entries()) {
     if ((await d.ref.get()).data()?.embedded) continue;
     checkpoint();
@@ -121,14 +138,14 @@ export const newProgress = (documentId: string, chapterId: string) => ({
   documentId, chapterId, completedGameTypes: [], perfectGameTypes: [], totalGamesCompleted: 0, chapterStatus: "unlocked", completionPercentage: 0, updatedAt: Timestamp.now(),
 });
 
-export async function generateChapter(uid: string, chapterId: string, topUp = false) {
+export async function generateChapter(uid: string, chapterId: string, topUp = false, onProgress?: (done: number) => void) {
   const documentId = documentIdOf(chapterId);
   const ref = chapterRef(uid, chapterId);
   const chapter = (await ref.get()).data();
   if (!chapter) return;
   const stored = await readJson<StoredChapter>(files.chapter(uid, documentId, chapterId));
   const existing = topUp ? await readJson<ChapterKnowledge>(files.knowledge(uid, documentId, chapterId)) : undefined;
-  const { knowledge, title } = await generateKnowledge({ title: chapter.title, ...stored }, existing);
+  const { knowledge, title } = await generateKnowledge({ title: chapter.title, ...stored }, existing, onProgress);
   const games = buildAll(knowledge, chapterId);
   if (Object.keys(games).length < MIN_GAMES) {
     throw new ProcessingError("content_unusable", `Not enough could be learned from "${chapter.title}" to build its games. Try again.`);

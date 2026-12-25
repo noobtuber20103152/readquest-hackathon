@@ -14,6 +14,9 @@ export interface ChapterSource extends ChapterInput {
   pages: { number: number; start: number }[];
 }
 
+/** Roughly how much of the wait each step takes, out of 100. */
+const STEPS = { concepts: 20, questions: 18, pairs: 12, connections: 10, check: 12, verses: 12, stories: 10 }; // The last 6 are for checking the audio material.
+
 /** Audio material is a bonus on top of the chapter, so it gets fewer attempts. */
 const AUDIO_ATTEMPTS = 2;
 
@@ -26,12 +29,14 @@ function tolerate(e: unknown): string[] {
 /**
  * Generates everything the games need, checking each item against the chapter.
  * Good items are kept between attempts, and each retry asks only for what is still missing.
- * Pass existing knowledge to top it up.
+ * Pass existing knowledge to top it up. `onProgress` hears how much is done, from 0 to 1.
  */
-export async function generateKnowledge(chapter: ChapterSource, existing?: ChapterKnowledge): Promise<{ knowledge: ChapterKnowledge; title: string | null }> {
+export async function generateKnowledge(chapter: ChapterSource, existing?: ChapterKnowledge, onProgress: (done: number) => void = () => {}): Promise<{ knowledge: ChapterKnowledge; title: string | null }> {
   const source = new SourceText(chapter.text, chapter.pages);
   const k: ChapterKnowledge = { summary: "", concepts: [], facts: [], terms: [], questions: [], pairs: [], sequences: [], connections: [], raps: [], riddles: [], stories: [], ...existing };
   let title: string | null = null;
+  let done = 0;
+  const finished = (step: keyof typeof STEPS) => onProgress((done += STEPS[step]) / 100);
 
   async function fill(missing: () => string[], have: () => string[], ask: (retry?: RetryNotes) => Promise<string[]>, attempts = ATTEMPTS) {
     let retry: RetryNotes | undefined = existing ? { problems: missing(), alreadyHave: have() } : undefined;
@@ -64,6 +69,7 @@ export async function generateKnowledge(chapter: ChapterSource, existing?: Chapt
     },
   );
   if (!k.summary) k.summary = (await llm().generateSummary(chapter)).trim().slice(0, 2000);
+  finished("concepts");
 
   let unchecked = false;
   const addQuestions = async (retry?: RetryNotes) => {
@@ -104,13 +110,13 @@ export async function generateKnowledge(chapter: ChapterSource, existing?: Chapt
         k.raps = uniqueBy([...k.raps, ...raps.items], (r) => r.title).slice(0, 4);
         k.riddles = uniqueBy([...k.riddles, ...riddles.items], (r) => r.word).slice(0, 24);
         return [...raps.problems, ...riddles.problems];
-      }, AUDIO_ATTEMPTS),
+      }, AUDIO_ATTEMPTS).then(() => finished("verses")),
       fill(missingStories, () => k.stories.map((s) => s.title), async (retry) => {
         const raw = await llm().generateGameContent(chapter, "stories", retry);
         const stories = checkedStories(raw.stories, source);
         k.stories = uniqueBy([...k.stories, ...stories.items], (s) => s.title).slice(0, 4);
         return stories.problems;
-      }, AUDIO_ATTEMPTS),
+      }, AUDIO_ATTEMPTS).then(() => finished("stories")),
     ]);
     if (k.raps.length + k.riddles.length + k.stories.length === before) return;
     const issues = await llm().validateAudioContent(chapter, k).catch((e) => (tolerate(e), []));
@@ -121,9 +127,9 @@ export async function generateKnowledge(chapter: ChapterSource, existing?: Chapt
   }
 
   await Promise.all([
-    fill(missingQuestions, () => k.questions.map((q) => q.question), addQuestions),
-    fill(missingPairs, () => k.pairs.map((p) => p.left), addPairs),
-    fill(missingConnections, () => [], addConnections),
+    fill(missingQuestions, () => k.questions.map((q) => q.question), addQuestions).then(() => finished("questions")),
+    fill(missingPairs, () => k.pairs.map((p) => p.left), addPairs).then(() => finished("pairs")),
+    fill(missingConnections, () => [], addConnections).then(() => finished("connections")),
   ]);
 
   // A second look catches what rules cannot, such as a question with two right answers.
@@ -138,8 +144,12 @@ export async function generateKnowledge(chapter: ChapterSource, existing?: Chapt
     if (!k.connections.length && c.size) await addConnections({ problems: [...missingConnections(), ...reasons], alreadyHave: [] }).catch(tolerate);
   }
 
+  finished("check");
+
   // The book is still playable without its audio games, so a problem here never fails the chapter.
   await addAudio().catch((e) => console.error(`Audio games skipped: ${e instanceof ProcessingError ? e.code : e instanceof Error ? e.name : "unknown"}`));
+
+  onProgress(1);
 
   const checked = knowledgeSchema.safeParse(k);
   if (!checked.success) throw new ProcessingError("content_unusable", `Not enough could be learned from "${chapter.title}" to build its games. Try again.`);

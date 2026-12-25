@@ -9,6 +9,8 @@ export interface Providers {
   failNext: Set<string>;
   /** What the stand-in for Saaras "hears" next, whatever the recording holds. */
   heard: string;
+  /** How long the stand-in AI model thinks before each reply. */
+  thinkMs: number;
   /** What the stand-in for Parse reads on each page of the next scan. */
   scan: { layout_tag: string; text: string }[][];
   vectors: Map<string, { data: string; metadata: Record<string, unknown> }>;
@@ -31,7 +33,7 @@ export function silentMp3(frames: number) {
 export async function startProviders(port: number): Promise<Providers> {
   const calls: string[] = [];
   const failNext = new Set<string>();
-  const state = { heard: "", scan: samplePages };
+  const state = { heard: "", thinkMs: Number(process.env.SAMPLE_THINK_MS ?? 0), scan: samplePages };
   const readings = new Map<string, { first: number; count: number; asked: number; fails: boolean }>();
   const vectors: Providers["vectors"] = new Map();
   const seen = new Set<string>();
@@ -70,6 +72,7 @@ export async function startProviders(port: number): Promise<Providers> {
     if (url === "/v1/chat/completions") {
       const name: string = body.response_format.json_schema.name;
       calls.push(name);
+      await new Promise((r) => setTimeout(r, state.thinkMs));
       if (failNext.delete(name)) return send(402, { error: "forced failure" });
       const prompt: string = body.messages[1].content;
       const key = name + prompt.includes("Karl von Frisch");

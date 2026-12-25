@@ -63,6 +63,7 @@ async function load(uid: string, id: string) {
 export const view = (id: string, d: FirebaseFirestore.DocumentData) => ({
   id, title: d.title as string, originalFileName: d.originalFileName, fileType: d.fileType, fileSize: d.fileSize, scanned: !!d.scanned, language: d.language, totalPages: d.totalPages,
   totalChapters: d.totalChapters as number, completedChapters: (d.completedChapters ?? 0) as number, readyChapters: d.readyChapters ?? 0,
+  chaptersInProgress: (d.chaptersInProgress ?? []) as { chapterNumber: number; percent: number }[],
   completionPercentage: d.totalChapters ? Math.round(((d.completedChapters ?? 0) / d.totalChapters) * 100) : 0,
   currentChapterId: (d.currentChapterId ?? null) as string | null, processingStatus: d.processingStatus as string, processingProgress: d.processingProgress,
   processingError: d.processingError ? { code: d.processingError.code, message: d.processingError.message, retryable: d.processingError.retryable } : null,

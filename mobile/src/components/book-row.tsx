@@ -21,7 +21,7 @@ export function Cover({ doc, size = 60 }: { doc: Pick<Doc, "id" | "title">; size
 }
 export function BookRow({ doc }: { doc: Doc }) {
   const working = isWorking(doc);
-  const status = working ? `${STAGE[doc.processingStatus]}, ${doc.processingProgress}%` : doc.processingStatus === "failed" ? "Couldn't be processed. Tap to see why." : `${doc.completedChapters} of ${doc.totalChapters} chapters done`;
+  const status = working ? `${STAGE[doc.processingStatus]}, ${doc.processingProgress}%` : doc.processingStatus === "failed" ? "Couldn't be processed. Tap to see why." : `${doc.completedChapters} of ${doc.totalChapters} ${doc.totalChapters === 1 ? "chapter" : "chapters"} done`;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${doc.title}. ${status}`} onPress={() => router.push({ pathname: "/document/[id]", params: { id: doc.id } })} style={({ pressed }) => [st.row, pressed && { opacity: 0.7 }]}>
       <Cover doc={doc} />

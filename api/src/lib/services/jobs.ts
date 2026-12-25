@@ -20,6 +20,8 @@ class Yield extends Error {}
 
 const LEASE_MS = 90_000;
 const MAX_CRASHES = 3;
+/** For one reader. The others wait, because a shelf of books at once would run into the AI service's rate limit. */
+const BOOKS_AT_ONCE = 2;
 const idFor = (kind: JobKind, uid: string, targetId: string) => `${kind}_${uid}_${targetId}`;
 
 /** Queues work. One job exists per target, so asking twice never processes something twice. */
@@ -46,22 +48,46 @@ function claimable(job: FirebaseFirestore.DocumentData, queuedGraceMs = 0) {
 
 export async function runPendingJobs() {
   const pending = await jobs().where("status", "in", ["queued", "running"]).limit(20).get();
-  const ready = pending.docs.filter((d) => claimable(d.data())).map((d) => d.id);
-  for (const id of ready) await runJob(id);
+  const ready = pending.docs.filter((d) => claimable(d.data())).sort((a, b) => a.data().updatedAt.toMillis() - b.data().updatedAt.toMillis()).map((d) => d.id);
+  // Claimed in turn to respect the limit, then run side by side so several long books still fit in one short run.
+  const running: Promise<void>[] = [];
+  for (const id of ready) {
+    const job = await claim(id);
+    if (job) running.push(work(id, job));
+  }
+  await Promise.all(running);
   return ready.length;
 }
 
 export async function runJob(id: string): Promise<void> {
+  const job = await claim(id);
+  if (job) await work(id, job);
+}
+
+interface Job {
+  kind: JobKind;
+  uid: string;
+  targetId: string;
+  crashes: number;
+}
+/** Marks a job as running, unless something else has it or the reader's other books come first. */
+function claim(id: string): Promise<Job | null> {
   const ref = jobs().doc(id);
-  const job = await db().runTransaction(async (tx) => {
+  return db().runTransaction(async (tx) => {
     const data = (await tx.get(ref)).data();
     if (!data || !claimable(data)) return null;
+    if (data.kind === "document") {
+      const running = await tx.get(jobs().where("uid", "==", data.uid).where("kind", "==", "document").where("status", "==", "running"));
+      if (running.docs.filter((d) => d.id !== id && !claimable(d.data())).length >= BOOKS_AT_ONCE) return null; // Stays queued.
+    }
     const crashes = data.crashes + (data.status === "running" ? 1 : 0);
     tx.update(ref, { status: "running", crashes, leaseUntil: Timestamp.fromMillis(Date.now() + LEASE_MS), updatedAt: Timestamp.now() });
-    return { ...data, crashes } as unknown as { kind: JobKind; uid: string; targetId: string; crashes: number };
+    return { ...data, crashes } as unknown as Job;
   });
-  if (!job) return;
+}
 
+async function work(id: string, job: Job): Promise<void> {
+  const ref = jobs().doc(id);
   const heartbeat = setInterval(() => {
     ref.update({ leaseUntil: Timestamp.fromMillis(Date.now() + LEASE_MS) }).catch(() => {});
   }, LEASE_MS / 3);
@@ -90,9 +116,7 @@ export async function runJob(id: string): Promise<void> {
   } catch (e) {
     if (e instanceof Yield) {
       await ref.update({ status: "queued", updatedAt: Timestamp.now() });
-      await fetch(`${env().PUBLIC_API_URL!.replace(/\/$/, "")}/api/jobs/run`, {
-        method: "POST", headers: { Authorization: `Bearer ${env().CRON_SECRET}` }, signal: AbortSignal.timeout(5000),
-      }).catch(() => {}); // The scheduled run picks it up if this call is lost.
+      await handOver();
       return;
     }
     const known = e instanceof ProcessingError;
@@ -107,4 +131,13 @@ export async function runJob(id: string): Promise<void> {
   } finally {
     clearInterval(heartbeat);
   }
+  if (job.kind !== "document") return;
+  const waiting = await jobs().where("uid", "==", job.uid).where("kind", "==", "document").where("status", "==", "queued").limit(1).get();
+  if (!waiting.empty) await (sliced ? handOver() : runPendingJobs());
 }
+
+/** Starts a fresh run for whatever is waiting. */
+const handOver = () =>
+  fetch(`${env().PUBLIC_API_URL!.replace(/\/$/, "")}/api/jobs/run`, {
+    method: "POST", headers: { Authorization: `Bearer ${env().CRON_SECRET}` }, signal: AbortSignal.timeout(5000),
+  }).catch(() => {}); // The scheduled run picks it up if this call is lost.
