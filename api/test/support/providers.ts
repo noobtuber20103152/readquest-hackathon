@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { Readable } from "node:stream";
-import { respond } from "./book";
+import { PDFDocument } from "pdf-lib";
+import { bookText, respond } from "./book";
 
 /** Local stand-ins for the Sarvam and Upstash HTTP APIs, so tests run the real client code without keys or cost. */
 export interface Providers {
@@ -8,6 +9,8 @@ export interface Providers {
   failNext: Set<string>;
   /** What the stand-in for Saaras "hears" next, whatever the recording holds. */
   heard: string;
+  /** What the stand-in for Parse reads on each page of the next scan. */
+  scan: { layout_tag: string; text: string }[][];
   vectors: Map<string, { data: string; metadata: Record<string, unknown> }>;
   close(): void;
 }
@@ -16,6 +19,8 @@ const read = async (req: IncomingMessage) => {
   for await (const c of req) s += c;
   return s ? JSON.parse(s) : null;
 };
+/** The sample book photographed as two pages, one for each chapter. */
+const samplePages: Providers["scan"] = bookText.split(/\n(?=Chapter 2)/i).map((page) => page.split(/\n\s*\n/).filter((t) => t.trim()).map((text) => ({ layout_tag: /^chapter/i.test(text.trim()) ? "section-title" : "paragraph", text })));
 /** Valid silent MP3: MPEG-2 layer III, 48 kbps, 24 kHz, 24 ms a frame. */
 export function silentMp3(frames: number) {
   const frame = Buffer.alloc(144);
@@ -26,7 +31,8 @@ export function silentMp3(frames: number) {
 export async function startProviders(port: number): Promise<Providers> {
   const calls: string[] = [];
   const failNext = new Set<string>();
-  const state = { heard: "" };
+  const state = { heard: "", scan: samplePages };
+  const readings = new Map<string, { first: number; count: number; asked: number; fails: boolean }>();
   const vectors: Providers["vectors"] = new Map();
   const seen = new Set<string>();
   const server = createServer(async (req, res) => {
@@ -37,6 +43,26 @@ export async function startProviders(port: number): Promise<Providers> {
       const good = file?.size && form.get("model") === "saaras:v4" && form.get("mode") === "translit" && JSON.parse(String(form.get("keyterms"))).length > 1;
       if (failNext.delete("stt") || !good) return void res.writeHead(400).end("{}");
       return void res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ transcript: state.heard }));
+    }
+    const [, job, part] = /^\/doc-ai\/v1\/job\/([^/]+)(?:\/(\w+))?$/.exec(req.url ?? "") ?? [];
+    if (job) {
+      const send = (status: number, json: unknown) => void res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(json));
+      if (job === "parse") {
+        const form = await new Response(Readable.toWeb(req) as ReadableStream, { headers: { "Content-Type": req.headers["content-type"]! } }).formData();
+        const key = String(req.headers["idempotency-key"]);
+        const count = (await PDFDocument.load(await (form.get("file") as File).arrayBuffer())).getPageCount();
+        if (count > 20 || form.get("output_format") !== "json") return send(400, { error: "bad request" });
+        calls.push(`parse:${count}:${form.get("language") ?? "any"}`);
+        readings.set(key, readings.get(key) ?? { first: Number(key.split("-").at(-1)), count, asked: 0, fails: failNext.delete("parse") });
+        return send(202, { job_id: key, status: "pending" });
+      }
+      const reading = readings.get(decodeURIComponent(job));
+      if (!reading) return send(404, {});
+      const status = reading.asked++ < 1 ? "running" : reading.fails ? "failed" : "completed";
+      if (part === "status") return send(200, { job_id: job, status, documents: [{ status, ...(reading.fails && { error: { code: "OCR_FAILED", message: "forced failure", retryable: true } }) }] });
+      // Out of order, because only `reading_order` is promised.
+      const pages = state.scan.slice(reading.first - 1, reading.first - 1 + reading.count).map((blocks, i) => ({ page_num: i + 1, blocks: blocks.map((b, n) => ({ ...b, reading_order: n + 1 })).reverse() }));
+      return send(200, { job_id: job, type: "digitise", status, documents: [{ pages }] });
     }
     const body = await read(req);
     const send = (status: number, json: unknown) => res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(json));

@@ -9,13 +9,13 @@ loadEnvConfig(path.resolve(import.meta.dirname, ".."), true, { info: () => {}, e
 process.on("unhandledRejection", () => {});
 
 let failed = 0;
-async function check(name: string, run: () => Promise<unknown>, help: string | ((message: string) => string)) {
+async function check(name: string, run: () => Promise<unknown>, help: string | ((message: string) => string), seconds = 60) {
   const log = console.error;
   let detail = "";
   console.error = (...a: unknown[]) => (detail += ` ${a.join(" ")}`);
   try {
     let timer: NodeJS.Timeout | undefined;
-    await Promise.race([run(), new Promise((_, no) => (timer = setTimeout(() => no(new Error("No reply after 60 seconds")), 60_000)))]);
+    await Promise.race([run(), new Promise((_, no) => (timer = setTimeout(() => no(new Error(`No reply after ${seconds} seconds`)), seconds * 1000)))]);
     clearTimeout(timer);
     console.log(`OK      ${name}`);
   } catch (e) {
@@ -106,6 +106,26 @@ async function main() {
     const heard = await listening().transcribe(recording, "mp3", ["Honeycomb", "Pollen"]);
     if (heardAs(heard, "honeycomb") === null) throw new Error(`Said "honeycomb" but heard "${heard.slice(0, 60)}"`);
   }, "Spoken answers in Concept Rap and Antakshari need this. Check SARVAM_API_KEY, SARVAM_STT_MODEL and the account's credits.");
+
+  await check("Sarvam page reading", async () => {
+    const { reading } = await import("../src/lib/ai/sarvam-reading");
+    const { PDFDocument } = await import("pdf-lib");
+    const pdf = await PDFDocument.create();
+    // Copied, because pdf-lib misreads a small file that Node keeps inside a larger shared buffer.
+    const photo = await pdf.embedJpg(new Uint8Array(readFileSync(path.join(import.meta.dirname, "sample-page.jpg"))));
+    pdf.addPage([photo.width, photo.height]).drawImage(photo);
+    const began = Date.now();
+    const job = await reading().start(Buffer.from(await pdf.save()), `setup-check-${began}`, "en");
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const now = await reading().status(job);
+      if (now.state === "failed") throw new Error(now.message);
+      if (now.state === "done") break;
+    }
+    const text = (await reading().pages(job)).flatMap((p) => p.blocks.map((b) => b.text)).join(" ");
+    if (!/honeycomb/i.test(text)) throw new Error(`The page came back as "${text.slice(0, 80)}"`);
+    console.log(`        One page took ${Math.round((Date.now() - began) / 1000)} seconds.`);
+  }, "Scanned PDFs and page photos need this. Check SARVAM_API_KEY and the account's credits. Everything else works without it.", 180);
 
   console.log(failed ? `\n${failed} to fix. Fix those and run this again.` : "\nEverything is ready. Start the API with: npm run dev");
   process.exit(failed ? 1 : 0);

@@ -83,6 +83,7 @@ cd mobile && npm run typecheck && npm run lint
 ## How it works
 
 - **Processing** runs as a background job: extract, find chapters, generate, index. Each step is saved, so a retry continues where it stopped. The app only polls for status.
+- **Scans and photos**: a PDF with hardly any selectable text is treated as a scan and read by Sarvam's Parse API, 20 pages at a time. Photos of pages are put into one PDF in the app, so they take the same path. PDFs with normal text never use Parse, which costs money for each page. `MAX_SCANNED_PAGES` and `SCANNED_PAGES_PER_DAY` set the limits.
 - **Grounding**: every AI item must quote the chapter word for word, and the API checks that the quote is really there. Items that fail are dropped and asked for again. A second AI pass then removes questions with more than one right answer.
 - **Puzzles** are built and verified in code from that checked material, so replays are new puzzles with no AI cost.
 - **Answers stay on the server.** The app sends moves and gets back what it may see. XP is worked out from the saved game, once.
@@ -106,4 +107,4 @@ Chapters processed before these games existed show an "Add them" button.
 
 ### Not included yet
 
-EPUB files, scanned PDFs (they need OCR), opening files from other apps' share sheets, and the PRD's "Future features" list.
+EPUB files, opening files from other apps' share sheets, and the PRD's "Future features" list.

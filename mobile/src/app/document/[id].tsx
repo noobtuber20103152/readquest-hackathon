@@ -55,7 +55,7 @@ export default function Book() {
             {STAGES.map((k, i) => (
               <View key={k} style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
                 <Icon name={i < stage ? "check-circle" : i === stage ? "progress-clock" : "circle-outline"} tint={i < stage ? color.leaf : i === stage ? color.ribbon : color.soft} />
-                <T kind={i === stage ? "strong" : "body"}>{STAGE[k]}{k === "generating_content" && i === stage && doc.totalChapters ? `, ${doc.readyChapters} of ${doc.totalChapters} chapters` : ""}</T>
+                <T kind={i === stage ? "strong" : "body"}>{k === "extracting" && doc.scanned ? "Reading the scanned pages" : STAGE[k]}{k === "generating_content" && i === stage && doc.totalChapters ? `, ${doc.readyChapters} of ${doc.totalChapters} chapters` : ""}</T>
               </View>
             ))}
           </View>

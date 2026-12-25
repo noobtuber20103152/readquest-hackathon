@@ -8,13 +8,11 @@ interface Options {
 export const postJson = <T>(service: string, url: string, headers: Record<string, string>, payload: unknown, options?: Options) =>
   post<T>(service, url, { "Content-Type": "application/json", ...headers }, JSON.stringify(payload), options);
 
-export async function post<T>(
-  service: string,
-  url: string,
-  headers: Record<string, string>,
-  body: string | FormData,
-  { timeoutMs = 120_000, retries = 3 }: Options = {},
-): Promise<T> {
+export const post = <T>(service: string, url: string, headers: Record<string, string>, body: string | FormData, options?: Options) =>
+  request<T>(service, url, { method: "POST", headers, body }, options);
+export const getJson = <T>(service: string, url: string, headers: Record<string, string>, options?: Options) => request<T>(service, url, { method: "GET", headers }, options);
+
+async function request<T>(service: string, url: string, init: RequestInit, { timeoutMs = 120_000, retries = 3 }: Options = {}): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     let failure: string;
     let retryable = true;
@@ -22,9 +20,7 @@ export async function post<T>(
     let code = "ai_failed";
     try {
       const res = await fetch(url, {
-        method: "POST",
-        headers,
-        body,
+        ...init,
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (res.ok) return (await res.json()) as T;

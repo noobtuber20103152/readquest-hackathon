@@ -48,6 +48,7 @@ function Routes() {
         <Stack.Screen name="read/[id]" />
         <Stack.Screen name="listen/[id]" />
         <Stack.Screen name="play/[id]" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="photos" />
         <Stack.Screen name="stats" />
         <Stack.Screen name="search" />
         <Stack.Screen name="settings" />

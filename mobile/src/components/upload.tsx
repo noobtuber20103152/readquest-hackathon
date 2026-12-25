@@ -28,6 +28,7 @@ export function UploadButton({ kind }: { kind?: "primary" | "plain" }) {
     <View style={{ alignSelf: "stretch" }}>
       {upload.error ? <Notice>{messageOf(upload.error)}</Notice> : null}
       <Button kind={kind} icon="plus" label={upload.isPending ? "Adding your book" : "Add a book"} busy={upload.isPending} onPress={() => upload.mutate()} />
+      <Button kind="plain" icon="camera" label="Use photos of pages" disabled={upload.isPending} onPress={() => router.push("/photos")} style={{ marginTop: 10 }} />
     </View>
   );
 }

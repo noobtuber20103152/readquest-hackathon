@@ -18,23 +18,31 @@ export const FILE_TYPES = {
 } as const;
 export type FileType = keyof typeof FILE_TYPES;
 
-const tidy = (s: string) =>
+/** Its pages are pictures, so there is hardly any text to select. */
+export class ScannedPdf extends ProcessingError {
+  constructor(public pageCount: number) {
+    super("no_text", "This PDF has little or no selectable text. It looks like a scan.", false);
+  }
+}
+const MIN_WORDS = 150;
+/** Scanning apps often stamp a few words on every page, so some text doesn't mean the page can be read. */
+const SCAN_WORDS_PER_PAGE = 20;
+
+export const tidy = (s: string) =>
   s.normalize("NFKC").replace(/\r\n?/g, "\n").replace(/\u0000/g, "").replace(/(\p{Ll})[-\u00ad]\n(\p{Ll})/gu, "$1$2").replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 
 export async function extractDocument(data: Buffer, type: FileType): Promise<ExtractedDocument> {
   const doc = type === "pdf" ? await fromPdf(data) : type === "docx" ? await fromDocx(data) : fromText(decode(data));
-  if (countWords(doc.text) < 150) {
-    throw new ProcessingError(
-      "no_text",
-      type === "pdf" ? "This PDF has little or no selectable text. It may be a scan, which isn't supported yet." : "This document is too short to turn into games. It needs at least 150 words.",
-      false,
-    );
-  }
+  if (type === "pdf" && countWords(doc.text) < Math.max(MIN_WORDS, doc.pages.length * SCAN_WORDS_PER_PAGE)) throw new ScannedPdf(doc.pages.length);
+  return finish(doc);
+}
+export function finish(doc: Parsed): ExtractedDocument {
+  if (countWords(doc.text) < MIN_WORDS) throw new ProcessingError("no_text", `This document is too short to turn into games. It needs at least ${MIN_WORDS} words.`, false);
   return { ...doc, language: detectLanguage(doc.text) };
 }
 export const countWords = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
-type Parsed = Omit<ExtractedDocument, "language">;
+export type Parsed = Omit<ExtractedDocument, "language">;
 
 async function fromPdf(data: Buffer): Promise<Parsed> {
   if (!data.subarray(0, 1024).includes("%PDF-")) throw new ProcessingError("corrupted", "This file isn't a valid PDF.", false);

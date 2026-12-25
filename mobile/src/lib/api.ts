@@ -46,9 +46,9 @@ export async function api<T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
 }
 
 /** Sends a picked file, starts processing and returns the new document's id. */
-export async function uploadDocument(file: { uri: string; name: string; size: number }): Promise<string> {
+export async function uploadDocument(file: { uri: string; name: string; size: number; language?: string }): Promise<string> {
   const { documentId, upload } = await api<{ documentId: string; upload: { url: string; headers: Record<string, string>; needsAuth: boolean } }>(
-    "POST", "/documents/upload", { fileName: file.name, fileSize: file.size },
+    "POST", "/documents/upload", { fileName: file.name, fileSize: file.size, language: file.language },
   );
   const url = upload.needsAuth ? API_URL + upload.url : upload.url;
   const headers = { ...upload.headers, ...(upload.needsAuth && (await authHeader())) };

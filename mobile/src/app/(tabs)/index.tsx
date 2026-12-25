@@ -23,7 +23,7 @@ export default function Home() {
     <Screen refresh={refetch} title={`Hello, ${profile.displayName.split(" ")[0]}`}>
       <Level profile={profile} />
       {!continueReading.length ? (
-        <Empty icon="book-plus-outline" title="Add your first book" action={<UploadButton />}>Choose a PDF, Word document or text file and it becomes chapters full of games.</Empty>
+        <Empty icon="book-plus-outline" title="Add your first book" action={<UploadButton />}>Choose a PDF, Word document or text file, or photograph some pages. It becomes chapters full of games.</Empty>
       ) : (
         <>
           {adventure && next ? (

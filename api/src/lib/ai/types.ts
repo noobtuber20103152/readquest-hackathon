@@ -59,3 +59,19 @@ export interface SpeechProvider {
 export interface EmbeddingProvider {
   generateEmbeddings(texts: string[]): Promise<number[][]>;
 }
+
+export interface ReadPage {
+  /** Starts at 1 within the file that was sent. */
+  number: number;
+  /** In reading order. `kind` is the provider's name for the part of the page, such as "section-title". */
+  blocks: { kind: string; text: string }[];
+}
+export type ReadingStatus = { state: "working" | "done" } | { state: "failed"; message: string; retryable: boolean };
+/** Turns pictures of pages into text. Reading takes a while, so it runs as a job on the provider's side. */
+export interface ReadingProvider {
+  readonly maxPages: number;
+  /** Sending the same `key` again returns the first job, so an interrupted run never pays twice. */
+  start(pdf: Buffer, key: string, language?: string): Promise<string>;
+  status(jobId: string): Promise<ReadingStatus>;
+  pages(jobId: string): Promise<ReadPage[]>;
+}

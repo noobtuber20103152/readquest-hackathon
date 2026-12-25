@@ -3,7 +3,7 @@ import { llm } from "../ai/llm";
 import { env } from "../env";
 import { ProcessingError } from "../errors";
 import { chunkText, detectChapters } from "../docs/chapters";
-import { countWords, extractDocument, type ExtractedDocument, type FileType } from "../docs/extract";
+import { countWords, extractDocument, ScannedPdf, type ExtractedDocument, type FileType } from "../docs/extract";
 import { SourceText } from "../games/grounding";
 import type { ChapterKnowledge } from "../games/knowledge";
 import { GAME_TYPES, type GameType } from "../games/types";
@@ -12,6 +12,7 @@ import { files, readJson, saveJson, storage } from "../storage";
 import { upsertChunks } from "../vectors";
 import { buildAll, generateKnowledge } from "./content";
 import type { JobContext } from "./jobs";
+import { readScan, startScan, type Scan } from "./scans";
 
 export type ProcessingStatus =
   | "uploaded" | "queued" | "extracting" | "detecting_chapters" | "generating_content" | "generating_embeddings" | "completed" | "failed";
@@ -34,10 +35,21 @@ export async function runDocumentJob({ uid, targetId: documentId, checkpoint, pr
   let extracted: ExtractedDocument | null = null;
   if (!doc.extractedAt) {
     await report("extracting", 5);
-    const data = await storage().read(doc.storagePath).catch(() => {
+    const readOriginal = () => storage().read(doc.storagePath).catch(() => {
       throw new ProcessingError("file_missing", "The uploaded file could not be read. Upload it again.", false);
     });
-    extracted = await extractDocument(data, doc.fileType as FileType);
+    let scan = doc.scan as Scan | null | undefined;
+    if (!scan) {
+      const data = await readOriginal();
+      try {
+        extracted = await extractDocument(data, doc.fileType as FileType);
+      } catch (e) {
+        if (!(e instanceof ScannedPdf)) throw e;
+        scan = await startScan(uid, documentId, data, e.pageCount, doc);
+      }
+    }
+    if (scan) extracted = await readScan(uid, documentId, scan, checkpoint, (done) => report("extracting", 5 + done * 9));
+    if (!extracted) return;
     await saveJson(files.extracted(uid, documentId), extracted);
     await report("extracting", 15, {
       extractedAt: Timestamp.now(), language: extracted.language, totalPages: extracted.paged ? extracted.pages.length : null, wordCount: countWords(extracted.text),

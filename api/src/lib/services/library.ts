@@ -11,7 +11,7 @@ import { deleteDocumentVectors } from "../vectors";
 import { enqueue, resumeIfStalled } from "./jobs";
 
 /** `relay` sends the file through the API. Browsers need it, because the bucket only accepts them after extra setup. */
-export async function createUpload(uid: string, input: { fileName: string; fileSize: number }, relay = false) {
+export async function createUpload(uid: string, input: { fileName: string; fileSize: number; language?: string }, relay = false) {
   const ext = input.fileName.toLowerCase().split(".").pop() ?? "";
   if (!(ext in FILE_TYPES)) throw new ApiError(415, "unsupported_format", "Choose a PDF, DOCX or TXT file.");
   const fileType = ext as FileType;
@@ -22,7 +22,7 @@ export async function createUpload(uid: string, input: { fileName: string; fileS
   const storagePath = files.original(uid, id, fileType);
   await documents(uid).doc(id).set({
     title: input.fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 160) || "Untitled",
-    originalFileName: input.fileName, fileType, storagePath, fileSize: input.fileSize, language: null, totalPages: null, totalChapters: 0, completedChapters: 0, readyChapters: 0,
+    originalFileName: input.fileName, fileType, storagePath, fileSize: input.fileSize, language: null, scanLanguage: input.language ?? null, totalPages: null, totalChapters: 0, completedChapters: 0, readyChapters: 0,
     processingStatus: "awaiting_upload", processingProgress: 0, processingError: null, createdAt: Timestamp.now(), updatedAt: Timestamp.now(), lastOpenedAt: Timestamp.now(),
   });
   const signed = relay ? null : await storage().uploadUrl(storagePath, FILE_TYPES[fileType], input.fileSize);
@@ -61,7 +61,7 @@ async function load(uid: string, id: string) {
   return snap.data()!;
 }
 export const view = (id: string, d: FirebaseFirestore.DocumentData) => ({
-  id, title: d.title as string, originalFileName: d.originalFileName, fileType: d.fileType, fileSize: d.fileSize, language: d.language, totalPages: d.totalPages,
+  id, title: d.title as string, originalFileName: d.originalFileName, fileType: d.fileType, fileSize: d.fileSize, scanned: !!d.scanned, language: d.language, totalPages: d.totalPages,
   totalChapters: d.totalChapters as number, completedChapters: (d.completedChapters ?? 0) as number, readyChapters: d.readyChapters ?? 0,
   completionPercentage: d.totalChapters ? Math.round(((d.completedChapters ?? 0) / d.totalChapters) * 100) : 0,
   currentChapterId: (d.currentChapterId ?? null) as string | null, processingStatus: d.processingStatus as string, processingProgress: d.processingProgress,

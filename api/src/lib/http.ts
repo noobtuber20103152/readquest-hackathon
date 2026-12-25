@@ -114,13 +114,13 @@ function serialize(value: unknown): unknown {
   return value;
 }
 
-export async function spendDailyQuota(uid: string, kind: string, limit: number) {
+export async function spendDailyQuota(uid: string, kind: string, limit: number, amount = 1) {
   const day = new Date().toISOString().slice(0, 10);
   const ref = user(uid).collection("quotas").doc(`${kind}-${day}`);
   await db().runTransaction(async (tx) => {
     const used = ((await tx.get(ref)).data()?.used as number | undefined) ?? 0;
-    if (used >= limit) throw new ApiError(429, "daily_limit", `You've reached today's limit of ${limit}. Try again tomorrow.`);
-    tx.set(ref, { used: used + 1, day });
+    if (used + amount > limit) throw new ApiError(429, "daily_limit", `You've reached today's limit of ${limit}. Try again tomorrow.`);
+    tx.set(ref, { used: used + amount, day });
   });
 }
 

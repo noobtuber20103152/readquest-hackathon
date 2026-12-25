@@ -3,6 +3,8 @@ import { PDFDocument, StandardFonts } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { chunkText, detectChapters } from "@/lib/docs/chapters";
 import { detectLanguage, extractDocument } from "@/lib/docs/extract";
+import { fromScan } from "@/lib/docs/scanned";
+import { split } from "@/lib/services/scans";
 import { readJson } from "@/lib/ai/json";
 import { mp3Duration, splitForSpeech } from "@/lib/services/audiobooks";
 import { bookText } from "./support/book";
@@ -56,6 +58,34 @@ describe("extraction and chapters", () => {
   });
   it.each([["not a pdf", "pdf", "corrupted"], ["%PDF-1.7 broken", "pdf", "corrupted"], ["nope", "docx", "corrupted"], ["Too short.", "txt", "no_text"]] as const)("explains bad input: %s", async (data, type, code) => {
     await expect(extractDocument(Buffer.from(data), type)).rejects.toMatchObject({ code, retryable: false });
+  });
+  it("tells a scan from a PDF with text, even when a scanning app stamps every page", async () => {
+    await expect(extractDocument(await pdfOf(Array(3).fill("")), "pdf")).rejects.toMatchObject({ pageCount: 3, code: "no_text" });
+    await expect(extractDocument(await pdfOf(Array(40).fill("Scanned with a phone app")), "pdf")).rejects.toMatchObject({ pageCount: 40 });
+    await expect(extractDocument(await pdfOf([filler(30)]), "pdf")).resolves.toMatchObject({ language: "en" });
+  });
+  it("puts a scan back together", async () => {
+    const page = (number: number, ...blocks: [string, string][]) => ({ number, blocks: blocks.map(([kind, text]) => ({ kind, text })) });
+    const doc = fromScan([
+      page(1, ["header", "MY BOOK"], ["chapter-title", "# Roots"], ["paragraph", filler(30)], ["page-number", "1"]),
+      page(2, ["chapter-title", "Roots"], ["table", "<table><tr><td>Oak</td><td>Deep &amp; wide</td></tr></table>"], ["paragraph", filler(30)]),
+      page(4, ["chapter-title", "Leaves"], ["paragraph", filler(40)]),
+    ], 4);
+    expect(doc.text).not.toMatch(/MY BOOK|<|#/);
+    expect(doc.text).toContain("Oak Deep & wide");
+    expect(doc.pages.map((p) => p.number)).toEqual([1, 2, 3, 4]);
+    expect((await detectChapters({ ...doc, language: "en" }, none)).map((c) => [c.title, c.startPage, c.endPage])).toEqual([["Roots", 1, 2], ["Leaves", 4, 4]]);
+  });
+  it("prefers numbered chapters over small section titles in a scan", async () => {
+    const blocks = (n: number) => [{ kind: "section-title", text: `Chapter ${n}` }, { kind: "section-title", text: `Name ${n}` }, { kind: "paragraph", text: filler(30) }, { kind: "section-title", text: `Aside ${n}` }, { kind: "paragraph", text: filler(30) }];
+    const doc = fromScan([{ number: 1, blocks: blocks(1) }, { number: 2, blocks: blocks(2) }], 2);
+    expect((await detectChapters({ ...doc, language: "en" }, none)).map((c) => c.title)).toEqual(["Name 1", "Name 2"]);
+  });
+  it("splits a long scan into parts", async () => {
+    const parts = await split(await pdfOf(Array(45).fill("x")), 45, 20);
+    expect(parts.map((p) => p.firstPage)).toEqual([1, 21, 41]);
+    expect((await PDFDocument.load(parts[2].data)).getPageCount()).toBe(5);
+    await expect(split(Buffer.from("%PDF-broken"), 45, 20)).rejects.toMatchObject({ code: "scan_unreadable", retryable: false });
   });
   it("recognises scripts", () => {
     expect(detectLanguage("यह एक किताब है")).toBe("hi");

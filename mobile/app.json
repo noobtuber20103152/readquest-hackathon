@@ -45,6 +45,14 @@
           "recordAudioAndroid": true,
           "enableBackgroundPlayback": true
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "ReadQuest uses the camera when you photograph pages to turn into games.",
+          "photosPermission": "ReadQuest opens your photos when you choose pages to turn into games.",
+          "microphonePermission": "ReadQuest listens when you answer a game out loud."
+        }
       ]
     ],
     "extra": {

@@ -7,6 +7,8 @@ export interface Doc {
   title: string;
   originalFileName: string;
   fileType: string;
+  /** Its pages are pictures, which Sarvam reads. */
+  scanned?: boolean;
   language: string | null;
   totalPages: number | null;
   totalChapters: number;

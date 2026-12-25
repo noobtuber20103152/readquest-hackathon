@@ -22,7 +22,7 @@ export default function Settings() {
       <T style={{ marginBottom: 12 }}>Signed in as {user?.email}</T>
       {reset.isSuccess ? <Notice good>A reset link is on its way to your email.</Notice> : reset.error ? <Notice>The link couldn&apos;t be sent. Try again.</Notice> : null}
       {hasPassword ? <Button kind="plain" label="Change password" busy={reset.isPending} onPress={() => reset.mutate()} style={{ marginBottom: 10 }} /> : null}
-      <Button kind="plain" label="Sign out" icon="logout" onPress={() => signOut()} />
+      <Button kind="plain" label="Log out" icon="logout" onPress={() => signOut()} />
     </Screen>
   );
 }

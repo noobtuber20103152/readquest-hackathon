@@ -33,7 +33,7 @@ export async function detectChapters(doc: ExtractedDocument, assist: (pages: { n
   return assemble(doc, marks);
 }
 
-function numberedHeadings(text: string): Mark[] {
+export function numberedHeadings(text: string): Mark[] {
   const hits: (Mark & { key: string })[] = [];
   let offset = 0;
   const lines = text.split("\n");

@@ -8,7 +8,7 @@ Errors look like `{ "error": { "code": "chapter_locked", "message": "Finish the 
 
 | Method | Path | Body | Does |
 |---|---|---|---|
-| POST | `/documents/upload` | `fileName, fileSize` | Creates a document, returns `documentId` and where to PUT the file |
+| POST | `/documents/upload` | `fileName, fileSize, language?` | Creates a document, returns `documentId` and where to PUT the file. `language` (such as `en` or `hi`) helps when the pages are a scan |
 | PUT | `/documents/:id/file` | file bytes | Upload target for browsers, and for storage without signed URLs |
 | POST | `/documents/process` | `documentId` | Starts processing, or retries after a failure |
 | GET | `/documents?limit&cursor` | | Library, most recent first |
