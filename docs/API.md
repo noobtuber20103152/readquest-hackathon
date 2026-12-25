@@ -1,0 +1,63 @@
+# API
+
+Base URL: `http://localhost:3000/api` in development.
+
+Every request except `/health` and `/jobs/run` needs `Authorization: Bearer <Firebase ID token>`. The user is always taken from the token, never from the request. Send `x-timezone` (for example `Asia/Kolkata`) so days and streaks match the reader's clock.
+
+Errors look like `{ "error": { "code": "chapter_locked", "message": "Finish the previous chapter to unlock this one." } }`. `message` is safe to show.
+
+| Method | Path | Body | Does |
+|---|---|---|---|
+| POST | `/documents/upload` | `fileName, fileSize` | Creates a document, returns `documentId` and where to PUT the file |
+| PUT | `/documents/:id/file` | file bytes | Upload target for browsers, and for storage without signed URLs |
+| POST | `/documents/process` | `documentId` | Starts processing, or retries after a failure |
+| GET | `/documents?limit&cursor` | | Library, most recent first |
+| GET | `/documents/:id` | | One document |
+| DELETE | `/documents/:id` | | Deletes it with its files, vectors, games and progress |
+| GET | `/documents/:id/status` | | Status, percent and error |
+| GET | `/documents/:id/chapters` | | Chapters with lock state |
+| GET | `/documents/:id/progress` | | Document and chapters, for the map |
+| GET | `/chapters/:id` | | Summary, key ideas and game states |
+| GET | `/chapters/:id/text` | | Text for reading |
+| POST | `/chapters/:id/activity` | `kind: read or listen, seconds` | Records time spent |
+| POST | `/chapters/:id/games/generate` | | Tries again to build missing games |
+| GET | `/chapters/:id/games/next` | | Next game and the shuffled order |
+| POST | `/chapters/:id/audiobook` | | Creates the audiobook, or returns the existing one |
+| GET | `/audiobooks/:id/status` | | Progress, then segments with playable URLs |
+| PUT | `/audiobooks/:id/position` | `position` | Saves the place, in seconds |
+| GET | `/audiobooks/:id/segments/:n` | | Audio relay for storage without signed URLs (local only) |
+| POST | `/games/:id/start` | `restart?` | Starts or resumes a session |
+| POST | `/games/:id/submit` | `sessionId, move` | Plays one move, returns `view` and `feedback` |
+| GET | `/games/:id/lines/:key?session=` | | A playable URL for one spoken line of an audio game. Records it the first time |
+| GET | `/games/:id/lines/:key/audio?session=` | | Audio relay for storage without signed URLs (local only) |
+| POST | `/games/:id/complete` | `sessionId` | Scores a finished game. Safe to repeat |
+| GET, PATCH | `/users/me` | `displayName` | Profile |
+| GET | `/users/me/dashboard` | | Home screen and daily quest |
+| GET | `/users/me/analytics` | | 28 days, achievements, strong and weak concepts |
+| GET | `/search?q=` | | Search by meaning in the reader's own books |
+| GET, POST | `/jobs/run` | | Runs waiting jobs. Needs `Bearer CRON_SECRET` |
+| GET | `/health` | | Liveness |
+
+## Moves
+
+All games also accept `{ "type": "giveUp" }`.
+
+| Game | Moves |
+|---|---|
+| millionaire | `{type:"answer", option:0-3}`, `{type:"lifeline", name:"fifty" or "hint" or "askAi"}` |
+| wordle | `{type:"guess", word}`, `{type:"hint"}` |
+| crossword | `{type:"fill" or "check", cells:{"row,col":"A"}}`, `{type:"revealLetter", cell, cells}`, `{type:"revealWord", entry, cells}` |
+| memory | `{type:"flip", a, b}` |
+| order | `{type:"submit", order:[cardIds]}` |
+| connections | `{type:"group", words:[4]}` |
+| hangman | `{type:"letter", letter}`, `{type:"hint"}` |
+| wordsearch | `{type:"select", from:[row,col], to:[row,col]}`, `{type:"hint"}` |
+| rap | `{type:"pick", option}`, `{type:"say", …}`, `{type:"miss"}` |
+| antakshari | `{type:"say", …}`, `{type:"hint"}`, `{type:"miss"}` |
+| spotlie | `{type:"buzz", line}`, `{type:"finish"}` |
+
+`say` takes either `heard` (typed text) or a recording of up to 30 seconds: `audio` (base64) and `format` (`m4a`, `webm` or `wav`). An answer that matches nothing comes back once with `retry: true`.
+
+## XP
+
+Paid for the first win of each game type in a chapter: 20, plus 15 for a perfect game, 10 for no hints, and Millionaire's per-question rewards (10, 20, 30, 50), 5 per word in Concept Rap, and streak bonuses in Antakshari and Spot the Lie. Finishing a chapter pays 100 and a book 250. Losses and replays pay nothing.

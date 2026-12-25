@@ -1,0 +1,61 @@
+import type { ChapterKnowledge } from "../games/knowledge";
+
+export interface ChapterBoundary {
+  title: string;
+  startPage: number;
+}
+export interface ChapterInput {
+  title: string;
+  language: string;
+  text: string;
+}
+export interface ContentIssue {
+  kind: "question" | "connections" | "rap" | "riddle" | "story";
+  index: number;
+  reason: string;
+}
+/** Sent back to the model on a retry: what was wrong, and what it already produced correctly. */
+export interface RetryNotes {
+  problems: string[];
+  alreadyHave: string[];
+}
+
+/**
+ * Reasoning tasks. Swap the model with the LLM_* settings, or the provider by implementing this.
+ * Generation methods return unvalidated JSON; services/content.ts checks and grounds every item.
+ */
+export interface PrimaryLLMProvider {
+  detectChapters(pages: { number: number; opening: string }[]): Promise<ChapterBoundary[]>;
+  generateSummary(chapter: ChapterInput): Promise<string>;
+  extractConcepts(chapter: ChapterInput, retry?: RetryNotes): Promise<Record<string, unknown>>;
+  generateGameContent(chapter: ChapterInput, kind: "questions" | "pairs" | "connections" | "verses" | "stories", retry?: RetryNotes): Promise<Record<string, unknown>>;
+  validateGameContent(chapter: ChapterInput, knowledge: Pick<ChapterKnowledge, "questions" | "connections">): Promise<ContentIssue[]>;
+  /** The same second look, for what the audio games say aloud. */
+  validateAudioContent(chapter: ChapterInput, knowledge: Pick<ChapterKnowledge, "raps" | "riddles" | "stories">): Promise<ContentIssue[]>;
+  /** Explains the idea behind a quiz question without naming the answer. */
+  explain(input: { question: string; options: string[]; passages: string[] }): Promise<string>;
+}
+
+export interface SpeechStyle {
+  /** Which kind of performer to use. The provider picks a matching voice. */
+  voice?: "rapper" | "host" | "narrator";
+  pace?: number;
+  /** 0 to 1. Higher is livelier. */
+  expression?: number;
+}
+export interface ListeningProvider {
+  /** Turns a short recording into text in Latin letters, whatever mix of languages was spoken. */
+  transcribe(audio: Buffer, format: "m4a" | "webm" | "wav" | "mp3", keyterms: string[]): Promise<string>;
+}
+export interface SpeechProvider {
+  readonly name: string;
+  readonly voice: string;
+  readonly maxChars: number;
+  supports(language: string): boolean;
+  /** Returns MP3 bytes. */
+  generateSpeech(text: string, language: string, style?: SpeechStyle): Promise<Buffer>;
+}
+
+export interface EmbeddingProvider {
+  generateEmbeddings(texts: string[]): Promise<number[][]>;
+}

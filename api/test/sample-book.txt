@@ -1,0 +1,27 @@
+The Bee Year
+
+Chapter 1: Inside the Hive
+
+A honeybee colony is a crowded city built from wax. At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day. Around her work tens of thousands of sterile sisters, the workers, who do almost every job the colony needs. The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.
+
+The city itself is made of comb, a sheet of six-sided cells. Each hexagon shares its walls with its neighbours, so the bees store the most honey with the least wax. Some cells hold food. Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.
+
+Every worker begins the same way. First the queen places an egg in an empty cell. After three days the egg hatches into a larva, a white grub that does nothing but eat. Nurse bees feed the larva for about six days. Then workers seal the cell with a wax lid, and the larva becomes a pupa. Twelve days later an adult bee chews through the lid and crawls out.
+
+A worker's age decides her job. For the first days she is a cleaner, polishing cells for the next egg. Soon she becomes a nurse and feeds the young with royal jelly, a rich food made in glands in her head. Later she turns builder and shapes new comb from flakes of wax. Next she may stand at the entrance as a guard, checking the scent of every arrival. Only in her last weeks does she leave the nest as a forager.
+
+Temperature matters as much as food. The brood must stay close to thirty-five degrees. On cold nights bees shiver their flight muscles to make heat, and on hot days they fan their wings and spread water to cool the nest. In winter the colony gathers into a tight cluster and lives on its stored honey until spring.
+
+Chapter 2: The Waggle Dance
+
+When a forager finds a rich patch of flowers, she does not keep the news to herself. She flies home, walks onto the vertical comb in the dark hive and begins to dance. The biologist Karl von Frisch spent decades working out what the movements mean, and he shared a Nobel Prize for the answer in 1973.
+
+If the flowers are close, the bee performs a round dance, running in small circles. It tells her sisters that food is near but gives little detail about where. If the flowers are far away, she switches to the waggle dance. She runs straight ahead while shaking her body from side to side, circles back to the start, and then repeats the run again and again.
+
+The straight run carries two messages. Its length tells the distance, because a longer waggle means a longer flight. Its angle tells the direction. On the comb, straight up stands for the position of the sun. A run tilted sixty degrees to the right of vertical means that the food lies sixty degrees to the right of the sun. The dancer uses gravity in the dark as a stand-in for sunlight outside.
+
+A dance unfolds in a set order. First the scout returns with a full load of nectar. Next she offers a taste to the bees around her. Then she performs the waggle run on the comb. Her followers crowd close and touch her with their antennae. Finally the recruits fly out and search for the same scent.
+
+Scent helps at the last step. Grains of pollen on the dancer and the smell of the nectar tell recruits which flower to look for once they arrive. The dance brings them to the right field, and the perfume leads them to the right blossom.
+
+The code is not perfect. Because the sun moves across the sky, a dancer that stays inside for a long time must slowly shift her angle to keep the signal true. Remarkably, bees do this even when they cannot see the sun at all, using an internal clock.

@@ -1,0 +1,24 @@
+import { router } from "expo-router";
+import { FlatList, View } from "react-native";
+import { BookRow } from "@/components/book-row";
+import { Empty, IconButton, Pending, Screen, T } from "@/components/ui";
+import { UploadButton } from "@/components/upload";
+import { useLibrary } from "@/lib/queries";
+
+export default function Library() {
+  const { data, error, refetch, isRefetching } = useLibrary();
+  return (
+    <Screen scroll={false}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+        <T kind="title">My library</T>
+        {data?.length ? <IconButton name="magnify" label="Search inside your books" onPress={() => router.push("/search")} /> : null}
+      </View>
+      {!data ? <Pending error={error} retry={refetch} /> : !data.length ? (
+        <Empty icon="bookshelf" title="Your shelf is empty" action={<UploadButton />}>Add a PDF, Word document or text file to begin.</Empty>
+      ) : (
+        <FlatList data={data} keyExtractor={(d) => d.id} renderItem={({ item }) => <BookRow doc={item} />} ListHeaderComponent={<UploadButton />} refreshing={isRefetching} onRefresh={refetch}
+          showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }} />
+      )}
+    </Screen>
+  );
+}

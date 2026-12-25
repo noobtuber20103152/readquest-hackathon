@@ -1,0 +1,43 @@
+{
+  "name": "readquest-api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src test",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run test/games.test.ts test/documents.test.ts",
+    "dev:sample": "tsx test/support/serve.ts",
+    "check": "tsx scripts/check.ts",
+    "cloud:env": "tsx scripts/cloud-env.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
+    "@upstash/vector": "^1.2.6",
+    "firebase-admin": "^14.7.0",
+    "jose": "^6.3.1",
+    "mammoth": "^1.13.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@firestore-emulator/server": "^0.3.15",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "docx": "^9.20.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "pdf-lib": "^1.17.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

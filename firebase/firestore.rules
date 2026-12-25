@@ -1,0 +1,25 @@
+rules_version = '2';
+// The app talks only to the API, which uses the Admin SDK and is not bound by these rules.
+// They make sure a signed-in user cannot go around the API to change XP, unlock chapters or read answers.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    match /users/{userId} {
+      allow read: if owns(userId);
+      match /documents/{documentId} {
+        allow read: if owns(userId);
+        match /chapters/{chapterId} {
+          allow read: if owns(userId);
+          // games/{gameId} holds answers, so it stays closed.
+        }
+      }
+      // gameSessions also hold answers and are left out on purpose.
+      match /{collection}/{id} {
+        allow read: if owns(userId) && collection in ['chapterProgress', 'gameQueues', 'audiobooks', 'achievements', 'readingSessions', 'daily', 'concepts', 'quests'];
+      }
+    }
+    // Everything else, and every write, is denied by default.
+  }
+}

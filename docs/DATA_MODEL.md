@@ -1,0 +1,25 @@
+# Firestore data model
+
+Only the API writes. IDs contain their parents: document `d…`, chapter `d…-c001`, game `d…-c001-wordle`. A chapter's progress, queue and audiobook all use the chapter ID.
+
+| Path | Holds |
+|---|---|
+| `users/{uid}` | Name, `totalXP`, `currentLevel`, `readingStreak`, `lastActiveDay`, `achievementIds`, running totals in `stats` |
+| `…/documents/{id}` | Title, file details, `processingStatus`, `processingProgress`, `processingError`, `totalChapters`, `completedChapters`, `currentChapterId` |
+| `…/documents/{id}/chapters/{id}` | Number, title, pages, summary, `keyConcepts`, `games` (ready or unavailable), `audiobookStatus` |
+| `…/chapters/{id}/games/{id}` | `gameContent` as a JSON string, `status`, `plays`. **Contains answers** |
+| `users/{uid}/gameSessions/{id}` | Puzzle and saved state as JSON strings, result, XP. **Contains answers** |
+| `users/{uid}/chapterProgress/{id}` | Exists once a chapter is unlocked: `completedGameTypes`, `perfectGameTypes`, `chapterStatus` |
+| `users/{uid}/gameQueues/{id}` | `gameOrder`, `done`, `cycleNumber`, `lastGameType` |
+| `users/{uid}/audiobooks/{id}` | Status, segments with lengths, `duration`, `position` |
+| `users/{uid}/achievements/{id}` | Badge and `unlockedAt` |
+| `users/{uid}/daily/{yyyy-mm-dd}` | Games, XP, answers and seconds for one day |
+| `users/{uid}/concepts/{hash}` | Right and wrong counts for one idea |
+| `users/{uid}/quests/{yyyy-mm-dd}` | The day's three games |
+| `users/{uid}/readingSessions/{id}` | One stretch of reading or listening |
+| `users/{uid}/quotas/{kind-day}` | Daily limits |
+| `jobs/{id}` | Background work: `status`, `leaseUntil`, `crashes` |
+
+Large content is in file storage (`STORAGE_DRIVER`) under `users/{uid}/documents/{id}/`: `original.*`, `extracted.json`, `chapters/*.json`, `knowledge/*.json` and `audio/{chapter}/*.mp3`.
+
+**Upstash Vector**: one entry per passage of about 900 characters, with the ID `{chapterId}-k0001`. The ID is stable, so retries overwrite instead of duplicating. Metadata: `userId`, `documentId`, `chapterId`, `chunkId`, `pageNumber`, `sectionTitle`, `language`, `text`. Searches filter on the `userId` from the token, and results are checked against it again.

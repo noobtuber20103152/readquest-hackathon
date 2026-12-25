@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "ReadQuest",
+    "slug": "readquest",
+    "scheme": "readquest",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.readquest.app"
+    },
+    "android": {
+      "package": "com.readquest.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#D61F4B",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/adaptive-icon.png",
+          "backgroundColor": "#D61F4B",
+          "imageWidth": 220
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "ReadQuest listens when you answer a game out loud.",
+          "recordAudioAndroid": true,
+          "enableBackgroundPlayback": true
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9327b19b-b1bd-4d81-9682-cee7a0686e34"
+      }
+    },
+    "owner": "noobtuber152"
+  }
+}

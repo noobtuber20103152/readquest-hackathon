@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+*.log
+.firebaserc
+
+# Firebase private key files. Never commit these.
+*firebase-adminsdk*.json
+.env
+.env.local
+.env.vercel
+
+# The full history from before this repository was started fresh
+git-history-backup/

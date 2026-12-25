@@ -1,0 +1,9 @@
+rules_version = '2';
+// Files are uploaded and read through short-lived URLs signed by the API.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
