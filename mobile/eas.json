@@ -14,7 +14,7 @@
         "EXPO_PUBLIC_FIREBASE_APP_ID": "1:366305974474:web:bc7c090006c879e6ea3c33",
         "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "reedquest.firebaseapp.com",
         "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "reedquest",
-        "EXPO_PUBLIC_API_URL": "https://api-rho-seven-91.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://sarvamapi.vercel.app"
       }
     },
     "production": {
@@ -24,7 +24,7 @@
         "EXPO_PUBLIC_FIREBASE_APP_ID": "1:366305974474:web:bc7c090006c879e6ea3c33",
         "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "reedquest.firebaseapp.com",
         "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "reedquest",
-        "EXPO_PUBLIC_API_URL": "https://api-rho-seven-91.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://sarvamapi.vercel.app"
       }
     }
   }
