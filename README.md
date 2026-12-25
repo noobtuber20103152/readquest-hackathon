@@ -2,14 +2,10 @@
 
 Upload a book, and every chapter becomes eleven games, an audiobook and a stop on an adventure map.
 
-## Hackathon note
+## What's new in this hackathon
 
-This project was started before the hackathon.
-
-- **Built on 24 December 2026, before the hackathon:** the base app, including book processing, the first eight games, the audiobook, Ask AI, the adventure map and the daily quest.
-- **Built during the hackathon, from 25 December 2026:** the three voice games, Concept Rap, Antakshari and Spot the Lie, using Sarvam 105B, Bulbul and Saaras.
-
-This repository was started fresh on 25 December, so its first commit contains both.
+- **Built during the hackathon:** three voice games, Concept Rap, Antakshari and Spot the Lie. Sarvam 105B writes them, Bulbul performs them and Saaras listens to spoken answers.
+- **Already built before the hackathon:** the base app, including book processing, the first eight games, the audiobook, Ask AI, the adventure map and the daily quest.
 
 | Folder | What it is |
 |---|---|
