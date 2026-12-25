@@ -2,10 +2,9 @@
 
 Upload a book, and every chapter becomes eleven games, an audiobook and a stop on an adventure map.
 
-## What's new in this hackathon
+## Voice games
 
-- **Built during the hackathon:** three voice games, Concept Rap, Antakshari and Spot the Lie. Sarvam 105B writes them, Bulbul performs them and Saaras listens to spoken answers.
-- **Already built before the hackathon:** the base app, including book processing, the first eight games, the audiobook, Ask AI, the adventure map and the daily quest.
+Concept Rap, Antakshari and Spot the Lie. Sarvam 105B writes them, Bulbul performs them and Saaras listens to spoken answers.
 
 | Folder | What it is |
 |---|---|
