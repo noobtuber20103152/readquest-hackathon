@@ -85,6 +85,12 @@ export interface Analytics {
   needsRevision: ConceptStat[];
   strongest: ConceptStat[];
 }
+export interface ChapterText {
+  title: string; language: string; original: string; paragraphs: string[];
+  /** While it is working, `paragraphs` holds what is translated so far. */
+  status: "ready" | "working" | "failed"; progress: number; error: string | null;
+  languages: ChapterDetail["language"]["languages"];
+}
 export interface AudioLanguages {
   title: string;
   original: string;

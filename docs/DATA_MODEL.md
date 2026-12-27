@@ -5,8 +5,8 @@ Only the API writes. IDs contain their parents: document `d…`, chapter `d…-c
 | Path | Holds |
 |---|---|
 | `users/{uid}` | Name, `totalXP`, `currentLevel`, `readingStreak`, `lastActiveDay`, `achievementIds`, running totals in `stats` |
-| `…/documents/{id}` | Title, file details, `processingStatus`, `processingProgress`, `processingError`, `totalChapters`, `completedChapters`, `currentChapterId` |
-| `…/documents/{id}/chapters/{id}` | Number, title, pages, summary, `keyConcepts`, `games` (ready or unavailable), `audiobookStatus`, `gameLanguage` when it isn't the book's own, `translations.{language}` (status, progress, title, games) |
+| `…/documents/{id}` | Title, file details, `processingStatus`, `processingProgress`, `processingError`, `totalChapters`, `completedChapters`, `currentChapterId`, `readLanguage` when it isn't the book's own |
+| `…/documents/{id}/chapters/{id}` | Number, title, pages, summary, `keyConcepts`, `games` (ready or unavailable), `audiobookStatus`, `gameLanguage` when it isn't the book's own, `translations.{language}` (status, progress, title, games), `readings.{language}` (status and progress of the translated text) |
 | `…/chapters/{id}/games/{id}` | `gameContent` as a JSON string, `status`, `plays`. **Contains answers** |
 | `users/{uid}/gameSessions/{id}` | Puzzle and saved state as JSON strings, result, XP. **Contains answers** |
 | `users/{uid}/chapterProgress/{id}` | Exists once a chapter is unlocked: `completedGameTypes`, `perfectGameTypes`, `chapterStatus` |
@@ -20,6 +20,6 @@ Only the API writes. IDs contain their parents: document `d…`, chapter `d…-c
 | `users/{uid}/quotas/{kind-day}` | Daily limits |
 | `jobs/{id}` | Background work: `status`, `leaseUntil`, `crashes` |
 
-Large content is in file storage (`STORAGE_DRIVER`) under `users/{uid}/documents/{id}/`: `original.*`, `extracted.json`, `chapters/*.json`, `knowledge/*.json` (also one for each language), `translations/*.json` (work saved while translating audio or games) and `audio/{audiobook}/*.mp3`.
+Large content is in file storage (`STORAGE_DRIVER`) under `users/{uid}/documents/{id}/`: `original.*`, `extracted.json`, `chapters/*.json`, `knowledge/*.json` (also one for each language), `translations/*.json` (translated text, shared by reading and audio, and work saved while translating games) and `audio/{audiobook}/*.mp3`.
 
 **Upstash Vector**: one entry per passage of about 900 characters, with the ID `{chapterId}-k0001`. The ID is stable, so retries overwrite instead of duplicating. Metadata: `userId`, `documentId`, `chapterId`, `chunkId`, `pageNumber`, `sectionTitle`, `language`, `text`. Searches filter on the `userId` from the token, and results are checked against it again.

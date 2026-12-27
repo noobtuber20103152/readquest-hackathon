@@ -1,15 +1,15 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { speech } from "../ai/sarvam-speech";
-import { translation } from "../ai/sarvam-translation";
 import { env } from "../env";
 import { ApiError, notFound } from "../errors";
 import { spendDailyQuota, type Caller } from "../http";
 import { LANGUAGES } from "../languages";
 import { audiobookIdFor, audiobookRef, chapterIdWithin, chapterRef, documentIdOf, user } from "../paths";
-import { files, readJson, saveJson, storage } from "../storage";
+import { files, readJson, storage } from "../storage";
 import { enqueue, resumeIfStalled, type JobContext } from "./jobs";
 import type { StoredChapter } from "./pipeline";
 import { requireUnlocked } from "./progress";
+import { translateText } from "./reading";
 
 interface Segment {
   index: number;
@@ -84,16 +84,16 @@ export async function runAudiobookJob({ uid, targetId: id, checkpoint }: JobCont
   const book = (await ref.get()).data();
   if (!book) return;
   const { documentId, language } = book;
-  const chapter = await storedChapter(uid, chapterIdWithin(id));
+  const chapterId = chapterIdWithin(id);
+  const chapter = await storedChapter(uid, chapterId);
   const translated = language !== chapter.language;
   // Translating is the quicker half, so it fills the first fifth of the bar.
   const share = translated ? 20 : 0;
   await ref.update({ generationStatus: "generating" });
-  const text = translated
-    ? await translateChapter(files.translation(uid, documentId, id), chapter, language, checkpoint, (done) => ref.update({ progress: Math.round(done * share) }))
-    : chapter.text;
-  const parts = splitForSpeech(text, speech().maxChars);
-  const done = new Map((book.segments as Segment[]).map((s) => [s.index, s]));
+  const other = translated ? await translateText(uid, chapterId, language, checkpoint, (done) => ref.update({ progress: Math.round(done * share) })) : null;
+  const parts = splitForSpeech(other ? other.paragraphs.join("\n\n") : chapter.text, speech().maxChars);
+  // Anything recorded before this translation existed was read from different words.
+  const done = new Map((other?.fresh ? [] : (book.segments as Segment[])).map((s) => [s.index, s]));
   for (const [index, part] of parts.entries()) {
     if (done.has(index)) continue;
     checkpoint();
@@ -106,19 +106,6 @@ export async function runAudiobookJob({ uid, targetId: id, checkpoint }: JobCont
   const duration = [...done.values()].reduce((sum, s) => sum + s.duration, 0);
   await ref.update({ generationStatus: "completed", progress: 100, duration, completedAt: Timestamp.now() });
   await markChapter(uid, id, "completed");
-}
-
-/** Each piece is saved as it arrives, so an interrupted run never pays for it twice and always gets the same wording. */
-async function translateChapter(file: string, chapter: StoredChapter, to: string, checkpoint: () => void, report: (done: number) => Promise<unknown>) {
-  const pieces = splitForSpeech(chapter.text, translation().maxChars);
-  const done = (await storage().size(file)) === null ? [] : await readJson<string[]>(file);
-  while (done.length < pieces.length) {
-    checkpoint();
-    done.push(await translation().translate(pieces[done.length], chapter.language, to));
-    await saveJson(file, done);
-    await report(done.length / pieces.length);
-  }
-  return done.join("\n\n");
 }
 
 export async function failAudiobook(uid: string, id: string, error: unknown) {

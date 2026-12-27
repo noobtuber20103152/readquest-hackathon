@@ -6,9 +6,10 @@ import { ProcessingError } from "../errors";
 import { jobs } from "../paths";
 import { runAudiobookJob, failAudiobook } from "./audiobooks";
 import { runDocumentJob, runGamesJob, failDocument } from "./pipeline";
+import { failText, runTextJob } from "./reading";
 import { failTranslation, runTranslationJob } from "./translations";
 
-export type JobKind = "document" | "audiobook" | "games" | "translation";
+export type JobKind = "document" | "audiobook" | "games" | "translation" | "text";
 export interface JobContext {
   uid: string;
   targetId: string;
@@ -113,6 +114,7 @@ async function work(id: string, job: Job): Promise<void> {
     if (job.kind === "document") await runDocumentJob(ctx);
     else if (job.kind === "games") await runGamesJob(ctx);
     else if (job.kind === "translation") await runTranslationJob(ctx);
+    else if (job.kind === "text") await runTextJob(ctx);
     else await runAudiobookJob(ctx);
     await ref.update({ status: "completed", updatedAt: Timestamp.now() });
   } catch (e) {
@@ -130,6 +132,7 @@ async function work(id: string, job: Job): Promise<void> {
     // The document or chapter may have been deleted meanwhile, which is fine.
     if (job.kind === "document") await failDocument(job.uid, job.targetId, error).catch(() => {});
     if (job.kind === "audiobook") await failAudiobook(job.uid, job.targetId, error).catch(() => {});
+    if (job.kind === "text") await failText(job.uid, job.targetId, error).catch(() => {});
     if (job.kind === "translation") await failTranslation(job.uid, job.targetId, error).catch(() => {});
   } finally {
     clearInterval(heartbeat);

@@ -18,7 +18,8 @@ Errors look like `{ "error": { "code": "chapter_locked", "message": "Finish the 
 | GET | `/documents/:id/chapters` | | Chapters with lock state |
 | GET | `/documents/:id/progress` | | Document and chapters, for the map |
 | GET | `/chapters/:id` | | Summary, key ideas and game states |
-| GET | `/chapters/:id/text` | | Text for reading |
+| GET | `/chapters/:id/text` | | Text for reading, in the chosen language. While `status` is `working`, `paragraphs` holds what is translated so far |
+| POST | `/chapters/:id/text/language` | `language` | Sets the language the book is read in, and starts on this chapter. Send it again to retry |
 | POST | `/chapters/:id/activity` | `kind: read or listen, seconds` | Records time spent |
 | POST | `/chapters/:id/games/generate` | | Tries again to build missing games, in the chosen language |
 | POST | `/chapters/:id/games/language` | `language` | Sets the language of the whole book's games and starts on this chapter. `language.status` and `language.progress` in `/chapters/:id` show how far it is. Starting a game before then returns `games_not_ready` |

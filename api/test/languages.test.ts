@@ -8,6 +8,7 @@ import { phrasesFor } from "@/lib/games/phrases";
 import { GAME_TYPES, type GameType } from "@/lib/games/types";
 import { heardAs } from "@/lib/games/voice";
 import { LANGUAGES } from "@/lib/languages";
+import { piecesOf } from "@/lib/services/reading";
 import { files, readJson } from "@/lib/storage";
 import { bookText } from "./support/book";
 import { inScript } from "./support/scripts";
@@ -63,6 +64,17 @@ describe("letters in Indian scripts", () => {
   it("matches answers spoken in the language", () => {
     expect(heardAs("এটা মৌমাছি", "মৌমাছি")).toBe(0);
     expect(heardAs("এটা ফুল", "মৌমাছি")).toBeNull();
+  });
+});
+
+describe("splitting text to translate", () => {
+  it("keeps paragraphs whole, groups short ones and cuts long ones at a sentence", () => {
+    const long = Array(60).fill("A bee flies home with nectar for the hive.").join(" ");
+    const pieces = piecesOf(`One.\n\nTwo\nlines.\n\n${long}\n\nLast.`, 1000);
+    expect(pieces[0]).toEqual({ text: "One.\nTwo lines.", continues: false });
+    expect(pieces.slice(1).map((p) => p.continues)).toEqual([false, true, true, false]);
+    expect(pieces.slice(1, -1).map((p) => p.text).join(" ")).toBe(long);
+    expect(pieces.every((p) => p.text.length <= 1000 && p.text.endsWith("."))).toBe(true);
   });
 });
 
@@ -160,6 +172,29 @@ describe("playing a book in another language", () => {
     const english = await ok("POST", `/api/games/${first}-memory/start`, {});
     expect(english.sessionId).not.toBe(bengali.sessionId);
     expect(writtenIn(english.view.cards[0].text, "en")).toBe(true);
+  });
+
+  it("translates the text for reading, piece by piece, and shares it with the audio", async () => {
+    const count = () => stack.services.calls.filter((c) => c === "translate").length;
+    const english = await ok("GET", `/api/chapters/${first}/text`);
+    expect(english).toMatchObject({ language: "en", original: "en", status: "ready" });
+    stack.services.failNext.add("translate");
+    expect(await ok("POST", `/api/chapters/${first}/text/language`, { language: "ta" })).toMatchObject({ language: "ta", status: "working", paragraphs: [] });
+    expect(await until(`/api/chapters/${first}/text`, (t) => t.status !== "working")).toMatchObject({ status: "failed", error: expect.any(String) });
+    await ok("POST", `/api/chapters/${first}/text/language`, { language: "ta" });
+    const tamil = await until(`/api/chapters/${first}/text`, (t) => t.status !== "working");
+    expect(tamil).toMatchObject({ status: "ready", language: "ta" });
+    expect(tamil.paragraphs).toHaveLength(english.paragraphs.length);
+    expect(tamil.paragraphs[0]).toBe(`(ta-IN) ${english.paragraphs[0]}`);
+
+    const before = count();
+    await ok("POST", `/api/chapters/${first}/audiobook`, { language: "ta" });
+    await until(`/api/audiobooks/${first}-ta/status`, (a) => a.generationStatus === "completed");
+    expect(count()).toBe(before);
+    // Reading and playing keep their own languages.
+    expect((await ok("GET", `/api/chapters/${first}`)).language.current).toBe("en");
+    expect((await ok("POST", `/api/chapters/${first}/text/language`, { language: "en" })).paragraphs).toEqual(english.paragraphs);
+    expect((await call("POST", `/api/chapters/${first}/text/language`, { language: "fr" })).status).toBe(400);
   });
 
   it("needs no new work to go back to a language, and starts the next chapter by itself", async () => {

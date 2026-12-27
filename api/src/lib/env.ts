@@ -39,6 +39,8 @@ const schema = z.object({
   AUDIOBOOKS_PER_DAY: int(40),
   // A chapter's games rewritten in one more language count as one.
   GAME_TRANSLATIONS_PER_DAY: int(40),
+  // The same for a chapter's text.
+  TEXT_TRANSLATIONS_PER_DAY: int(40),
   // Scanned pages are read by Sarvam, which charges for each one.
   MAX_SCANNED_PAGES: int(60),
   SCANNED_PAGES_PER_DAY: int(200),

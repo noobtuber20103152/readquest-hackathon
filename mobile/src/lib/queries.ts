@@ -1,6 +1,6 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import { api, ApiFailure } from "./api";
-import type { Analytics, AudioLanguages, Audiobook, ChapterDetail, ChapterItem, Dashboard, Doc, GameQueue } from "./types";
+import type { Analytics, AudioLanguages, Audiobook, ChapterDetail, ChapterItem, ChapterText, Dashboard, Doc, GameQueue } from "./types";
 
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, retry: (count, e) => count < 2 && !(e instanceof ApiFailure && e.status >= 400 && e.status < 500) } },
@@ -33,7 +33,8 @@ export const useBook = (id: string | undefined) =>
 export const useChapter = (id: string) =>
   useQuery({ queryKey: ["chapter", id], queryFn: get<ChapterDetail>(`/chapters/${id}`), refetchInterval: (q) => (q.state.data?.regenerating || q.state.data?.language?.status === "working" ? 3000 : false) });
 export const useQueue = (chapterId: string, enabled = true) => useQuery({ queryKey: ["queue", chapterId], enabled, queryFn: get<GameQueue>(`/chapters/${chapterId}/games/next`) });
-export const useChapterText = (id: string) => useQuery({ queryKey: ["text", id], staleTime: Infinity, queryFn: get<{ title: string; language: string; paragraphs: string[] }>(`/chapters/${id}/text`) });
+export const useChapterText = (id: string) =>
+  useQuery({ queryKey: ["text", id], staleTime: Infinity, queryFn: get<ChapterText>(`/chapters/${id}/text`), refetchInterval: (q) => (q.state.data?.status === "working" ? 2000 : false) });
 export const useAudioLanguages = (id: string) => useQuery({ queryKey: ["audio", id, "languages"], staleTime: Infinity, queryFn: get<AudioLanguages>(`/chapters/${id}/audiobook`) });
 export const useAudiobook = (id: string, language: string) =>
   useQuery({
