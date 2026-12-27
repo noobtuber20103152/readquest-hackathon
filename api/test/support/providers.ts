@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage } from "node:http";
 import { Readable } from "node:stream";
 import { PDFDocument } from "pdf-lib";
 import { bookText, respond } from "./book";
+import { inScript } from "./scripts";
 
 /** Local stand-ins for the Sarvam and Upstash HTTP APIs, so tests run the real client code without keys or cost. */
 export interface Providers {
@@ -11,6 +12,8 @@ export interface Providers {
   failNext: Set<string>;
   /** What the stand-in for Saaras "hears" next, whatever the recording holds. */
   heard: string;
+  /** The language and mode of the last recording sent to it. */
+  heardIn: string;
   /** How long the stand-in AI model thinks before each reply. */
   thinkMs: number;
   /** What the stand-in for Parse reads on each page of the next scan. */
@@ -36,7 +39,7 @@ export async function startProviders(port: number): Promise<Providers> {
   const calls: string[] = [];
   const voiced: string[] = [];
   const failNext = new Set<string>();
-  const state = { heard: "", thinkMs: Number(process.env.SAMPLE_THINK_MS ?? 0), scan: samplePages };
+  const state = { heard: "", heardIn: "", thinkMs: Number(process.env.SAMPLE_THINK_MS ?? 0), scan: samplePages };
   const readings = new Map<string, { first: number; count: number; asked: number; fails: boolean }>();
   const vectors: Providers["vectors"] = new Map();
   const seen = new Set<string>();
@@ -44,8 +47,9 @@ export async function startProviders(port: number): Promise<Providers> {
     if (req.url === "/speech-to-text") {
       const form = await new Response(Readable.toWeb(req) as ReadableStream, { headers: { "Content-Type": req.headers["content-type"]! } }).formData();
       calls.push("stt");
+      state.heardIn = `${form.get("language_code")} ${form.get("mode")}`;
       const file = form.get("file") as File;
-      const good = file?.size && form.get("model") === "saaras:v4" && form.get("mode") === "translit" && JSON.parse(String(form.get("keyterms"))).length > 1;
+      const good = file?.size && form.get("model") === "saaras:v4" && ["translit", "transcribe"].includes(String(form.get("mode"))) && JSON.parse(String(form.get("keyterms"))).length > 1;
       if (failNext.delete("stt") || !good) return void res.writeHead(400).end("{}");
       return void res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ transcript: state.heard }));
     }
@@ -78,6 +82,15 @@ export async function startProviders(port: number): Promise<Providers> {
       await new Promise((r) => setTimeout(r, state.thinkMs));
       if (failNext.delete(name)) return send(402, { error: "forced failure" });
       const prompt: string = body.messages[1].content;
+      if (name.startsWith("localise_")) {
+        const language = /learning games in (\w+)/.exec(body.messages[0].content)![1];
+        const items = JSON.parse(/<items>\n([\s\S]*)\n<\/items>/.exec(prompt)![1]) as Record<string, unknown>[];
+        // The first time, one item stays in English and one goes missing, as real models sometimes do.
+        const slip = !seen.has(name + language);
+        seen.add(name + language);
+        const rewritten = items.map((item, i) => (slip && i === 1 ? item : inScript(item, language)));
+        return send(200, { choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ items: slip && items.length > 2 ? rewritten.slice(0, -1) : rewritten }) } }] });
+      }
       const key = name + prompt.includes("Karl von Frisch");
       const first = !seen.has(key);
       seen.add(key);

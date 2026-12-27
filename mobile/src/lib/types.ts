@@ -41,6 +41,11 @@ export interface ChapterDetail extends Omit<ChapterItem, "completedGames" | "tot
   summary: string | null;
   keyConcepts: { name: string; explanation: string; page: number | null }[];
   regenerating: boolean;
+  /** The language of the games, summary and key ideas. `progress` counts to 100 while a new one is made. */
+  language: {
+    original: string; current: string; status: "ready" | "working" | "failed"; progress: number; error: string | null;
+    languages: { code: string; name: string; nativeName: string; status: "none" | "ready" | "working" | "failed" }[];
+  };
   games: { id: string; type: GameType; status: "ready" | "unavailable" | "pending"; completed: boolean; perfect: boolean }[];
 }
 export interface GameQueue {
@@ -100,9 +105,9 @@ export interface Views {
     number: number; total: number; ladder: number[]; used: string[]; removed: number[]; note: string | null; maxWrong: number; results: boolean[];
     question: { id: string; text: string; options: string[]; difficulty: string } | null;
   };
-  wordle: { length: number; tries: number; definition: string; hint: string | null; guesses: { word: string; marks: Mark[] }[]; answer: string | null };
+  wordle: { alphabet?: Record<string, string>; length: number; tries: number; definition: string; hint: string | null; guesses: { word: string; marks: Mark[] }[]; answer: string | null };
   crossword: {
-    rows: number; cols: number; active: string[]; cells: Record<string, string>; revealed: string[];
+    alphabet?: Record<string, string>; rows: number; cols: number; active: string[]; cells: Record<string, string>; revealed: string[];
     entries: { id: string; number: number; row: number; col: number; dir: "across" | "down"; length: number; clue: string; solved: boolean }[];
   };
   memory: { moves: number; pairs: number; cards: { id: number; side: "left" | "right"; text: string; matched: boolean }[] };
@@ -112,11 +117,11 @@ export interface Views {
   };
   connections: { mistakesLeft: number; found: Group[]; words: string[]; missed: Group[] };
   hangman: {
-    definition: string; slots: (string | null)[]; answer: string | null; right: string[]; wrong: string[]; attemptsLeft: number; maxAttempts: number;
+    alphabet?: Record<string, string>; definition: string; slots: (string | null)[]; answer: string | null; right: string[]; wrong: string[]; attemptsLeft: number; maxAttempts: number;
     hintAvailable: boolean; clue: string | null;
   };
   wordsearch: {
-    grid: string[]; found: { word: string; from: Cell; to: Cell }[]; hints: { word: string; cell: Cell }[];
+    alphabet?: Record<string, string>; grid: string[]; found: { word: string; from: Cell; to: Cell }[]; hints: { word: string; cell: Cell }[];
     words: { word: string; clue: string; found: boolean }[]; missed: { word: string; from: Cell; to: Cell }[];
   };
   rap: { title: string; current: number; total: number; bars: { setup: string; punch: string; options: string[]; word: string | null; correct: boolean | null }[] };

@@ -20,7 +20,8 @@ Errors look like `{ "error": { "code": "chapter_locked", "message": "Finish the 
 | GET | `/chapters/:id` | | Summary, key ideas and game states |
 | GET | `/chapters/:id/text` | | Text for reading |
 | POST | `/chapters/:id/activity` | `kind: read or listen, seconds` | Records time spent |
-| POST | `/chapters/:id/games/generate` | | Tries again to build missing games |
+| POST | `/chapters/:id/games/generate` | | Tries again to build missing games, in the chosen language |
+| POST | `/chapters/:id/games/language` | `language` | Sets the language of the whole book's games and starts on this chapter. `language.status` and `language.progress` in `/chapters/:id` show how far it is. Starting a game before then returns `games_not_ready` |
 | GET | `/chapters/:id/games/next` | | Next game and the shuffled order |
 | GET | `/chapters/:id/audiobook` | | The languages it can be heard in, which are recorded, and the last one heard |
 | POST | `/chapters/:id/audiobook` | `language?` | Creates the audiobook in that language (the book's own if left out), or returns the existing one. A translated one has the ID `{chapterId}-{language}` |
@@ -58,6 +59,10 @@ All games also accept `{ "type": "giveUp" }`.
 | spotlie | `{type:"buzz", line}`, `{type:"finish"}` |
 
 `say` takes either `heard` (typed text) or a recording of up to 30 seconds: `audio` (base64) and `format` (`m4a`, `webm` or `wav`). An answer that matches nothing comes back once with `retry: true`.
+
+## Letters
+
+Word games in an Indian script send one stand-in character for each letter, because a letter such as `क्षि` is several characters long. `view.alphabet` maps each stand-in to the letter to show. Moves send the stand-ins back.
 
 ## XP
 

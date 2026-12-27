@@ -18,7 +18,7 @@ export function readLine(grid: string[], from: Cell, to: Cell): string | null {
   return out;
 }
 
-export function buildWordSearch(words: string[], size: number, rng: Rng) {
+export function buildWordSearch(words: string[], size: number, rng: Rng, letters = "ABCDEFGHIJKLMNOPRSTUVWY") {
   for (let attempt = 0; attempt < 80; attempt++) {
     const grid: (string | null)[][] = Array.from({ length: size }, () => Array<string | null>(size).fill(null));
     const placements: { word: string; from: Cell; to: Cell }[] = [];
@@ -37,7 +37,6 @@ export function buildWordSearch(words: string[], size: number, rng: Rng) {
       placements.push({ word, from: [r, c], to: [r + dr * (word.length - 1), c + dc * (word.length - 1)] });
     }
     if (placements.length < words.length) continue;
-    const letters = "ABCDEFGHIJKLMNOPRSTUVWY";
     const rows = grid.map((row) => row.map((ch) => ch ?? letters[Math.floor(rng() * letters.length)]).join(""));
     if (placements.every((p) => readLine(rows, p.from, p.to) === p.word)) return { grid: rows, placements };
   }

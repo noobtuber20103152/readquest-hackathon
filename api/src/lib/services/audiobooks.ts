@@ -5,7 +5,7 @@ import { env } from "../env";
 import { ApiError, notFound } from "../errors";
 import { spendDailyQuota, type Caller } from "../http";
 import { LANGUAGES } from "../languages";
-import { audiobookIdFor, audiobookRef, chapterIdOfAudiobook, chapterRef, documentIdOf, user } from "../paths";
+import { audiobookIdFor, audiobookRef, chapterIdWithin, chapterRef, documentIdOf, user } from "../paths";
 import { files, readJson, saveJson, storage } from "../storage";
 import { enqueue, resumeIfStalled, type JobContext } from "./jobs";
 import type { StoredChapter } from "./pipeline";
@@ -60,7 +60,7 @@ export async function requestAudiobook(caller: Caller, chapterId: string, wanted
 
 /** A chapter shows the state of the audio in its own language only. */
 async function markChapter(uid: string, id: string, audiobookStatus: "generating" | "completed" | "failed") {
-  if (id === chapterIdOfAudiobook(id)) await chapterRef(uid, id).update({ audiobookStatus });
+  if (id === chapterIdWithin(id)) await chapterRef(uid, id).update({ audiobookStatus });
 }
 
 export async function audiobookStatus(uid: string, id: string) {
@@ -84,7 +84,7 @@ export async function runAudiobookJob({ uid, targetId: id, checkpoint }: JobCont
   const book = (await ref.get()).data();
   if (!book) return;
   const { documentId, language } = book;
-  const chapter = await storedChapter(uid, chapterIdOfAudiobook(id));
+  const chapter = await storedChapter(uid, chapterIdWithin(id));
   const translated = language !== chapter.language;
   // Translating is the quicker half, so it fills the first fifth of the bar.
   const share = translated ? 20 : 0;

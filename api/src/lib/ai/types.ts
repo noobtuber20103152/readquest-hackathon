@@ -1,4 +1,5 @@
 import type { ChapterKnowledge } from "../games/knowledge";
+import type { Kind } from "../games/localised";
 
 export interface ChapterBoundary {
   title: string;
@@ -32,8 +33,10 @@ export interface PrimaryLLMProvider {
   validateGameContent(chapter: ChapterInput, knowledge: Pick<ChapterKnowledge, "questions" | "connections">): Promise<ContentIssue[]>;
   /** The same second look, for what the audio games say aloud. */
   validateAudioContent(chapter: ChapterInput, knowledge: Pick<ChapterKnowledge, "raps" | "riddles" | "stories">): Promise<ContentIssue[]>;
-  /** Explains the idea behind a quiz question without naming the answer. */
-  explain(input: { question: string; options: string[]; passages: string[] }): Promise<string>;
+  /** Rewrites numbered game items in another language, keeping each one's number in `n`. */
+  localise(kind: Kind, items: Record<string, unknown>[], language: { name: string; script: string | null }): Promise<Record<string, unknown>>;
+  /** Explains the idea behind a quiz question without naming the answer. In the question's language unless another is given. */
+  explain(input: { question: string; options: string[]; passages: string[]; language?: string }): Promise<string>;
 }
 
 export interface SpeechStyle {
@@ -44,8 +47,8 @@ export interface SpeechStyle {
   expression?: number;
 }
 export interface ListeningProvider {
-  /** Turns a short recording into text in Latin letters, whatever mix of languages was spoken. */
-  transcribe(audio: Buffer, format: "m4a" | "webm" | "wav" | "mp3", keyterms: string[]): Promise<string>;
+  /** Turns a short recording into text: in the given language's own script, or in Latin letters whatever mix of languages was spoken. */
+  transcribe(audio: Buffer, format: "m4a" | "webm" | "wav" | "mp3", keyterms: string[], language?: string): Promise<string>;
 }
 export interface SpeechProvider {
   readonly name: string;

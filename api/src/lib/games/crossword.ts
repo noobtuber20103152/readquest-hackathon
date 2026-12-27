@@ -29,9 +29,9 @@ function crossings(grid: Map<string, string>, p: Placement): number | null {
 const cellsOf = (p: Placement) =>
   [...p.word].map((letter, i) => ({ letter, row: p.row + (p.dir === "down" ? i : 0), col: p.col + (p.dir === "across" ? i : 0) }));
 
-export function buildCrossword(words: string[], rng: Rng, { maxWords = 9, maxSize = 11, tries = 60 } = {}) {
+export function buildCrossword(words: string[], rng: Rng, { maxWords = 9, minLength = 3, maxSize = 11, tries = 60 } = {}) {
   let best: { placements: Placement[]; rows: number; cols: number; score: number } | null = null;
-  const pool = [...new Set(words)].filter((w) => w.length >= 3 && w.length <= maxSize);
+  const pool = [...new Set(words)].filter((w) => w.length >= minLength && w.length <= maxSize);
   for (let t = 0; t < tries; t++) {
     const order = shuffle(pool, rng).sort((a, b) => b.length - a.length + (rng() - 0.5) * 4);
     const grid = new Map<string, string>();

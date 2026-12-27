@@ -1,9 +1,14 @@
 import { ApiError, notFound } from "../errors";
 import { GAME_TYPES, type GameType } from "../games/types";
-import { chapterRef, chapters, documentRef, gameIdFor, progressRef, user } from "../paths";
+import { chapterRef, chapters, documentRef, progressRef, user } from "../paths";
 
 export type ChapterStatus = "locked" | "unlocked" | "in_progress" | "completed";
-export const availableGames = (chapter: FirebaseFirestore.DocumentData): GameType[] => GAME_TYPES.filter((t) => chapter.games?.[t] === "ready");
+/** The chapter's games in the language its reader chose, once those are ready, and otherwise in the book's own. */
+export const gamesOf = (chapter: FirebaseFirestore.DocumentData): Partial<Record<GameType, "ready" | "unavailable">> => {
+  const chosen = chapter.gameLanguage ? chapter.translations?.[chapter.gameLanguage] : null;
+  return (chosen?.status === "ready" ? chosen.games : chapter.games) ?? {};
+};
+export const availableGames = (chapter: FirebaseFirestore.DocumentData): GameType[] => GAME_TYPES.filter((t) => gamesOf(chapter)[t] === "ready");
 
 /** Loads a chapter's progress, refusing if the chapter is still locked. */
 export async function requireUnlocked(uid: string, chapterId: string) {
@@ -40,22 +45,4 @@ function starsFor(p: FirebaseFirestore.DocumentData | undefined, total: number) 
   if (p?.chapterStatus !== "completed") return 0;
   const perfect = p.perfectGameTypes.length;
   return perfect >= total ? 3 : perfect * 2 >= total ? 2 : 1;
-}
-
-export async function chapterDetail(uid: string, chapterId: string) {
-  const [snap, progressSnap] = await Promise.all([chapterRef(uid, chapterId).get(), progressRef(uid, chapterId).get()]);
-  if (!snap.exists) throw notFound("That chapter");
-  const c = snap.data()!;
-  const p = progressSnap.data();
-  const done: GameType[] = p?.completedGameTypes ?? [];
-  return {
-    id: chapterId, documentId: c.documentId, chapterNumber: c.chapterNumber, title: c.title, startPage: c.startPage, endPage: c.endPage,
-    estimatedReadingTime: c.estimatedReadingTime, processingStatus: c.processingStatus, audiobookStatus: c.audiobookStatus, regenerating: !!c.regenerating,
-    status: (p?.chapterStatus ?? "locked") as ChapterStatus, completionPercentage: p?.completionPercentage ?? 0,
-    // A locked chapter shows its title only.
-    summary: p ? c.summary : null, keyConcepts: p ? c.keyConcepts : [],
-    games: GAME_TYPES.map((type) => ({
-      id: gameIdFor(chapterId, type), type, status: c.games?.[type] ?? "pending", completed: done.includes(type), perfect: !!p?.perfectGameTypes.includes(type),
-    })),
-  };
 }

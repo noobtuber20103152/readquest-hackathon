@@ -13,6 +13,7 @@ import { upsertChunks } from "../vectors";
 import { buildAll, generateKnowledge } from "./content";
 import type { JobContext } from "./jobs";
 import { readScan, startScan, type Scan } from "./scans";
+import { clearTranslations } from "./translations";
 
 export type ProcessingStatus =
   | "uploaded" | "queued" | "extracting" | "detecting_chapters" | "generating_content" | "generating_embeddings" | "completed" | "failed";
@@ -22,7 +23,7 @@ export interface StoredChapter {
   language: string;
 }
 const CONCURRENCY = 2;
-const MIN_GAMES = 4;
+export const MIN_GAMES = 4;
 
 /** Every step saves its result first, so a retry or a new worker continues where the last one stopped. */
 export async function runDocumentJob({ uid, targetId: documentId, checkpoint, progressed }: JobContext) {
@@ -188,6 +189,7 @@ async function embedChapter(uid: string, chapterId: string) {
 export const runGamesJob = async ({ uid, targetId }: JobContext) => {
   try {
     await generateChapter(uid, targetId, true);
+    await clearTranslations(uid, targetId);
   } finally {
     await chapterRef(uid, targetId).update({ regenerating: false }).catch(() => {});
   }

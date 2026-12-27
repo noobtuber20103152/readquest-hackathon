@@ -41,14 +41,14 @@ export const speech = (): SpeechProvider => (provider ??= new SarvamSpeech());
 
 // https://docs.sarvam.ai/api-reference-docs/speech-to-text/transcribe
 class SarvamListening implements ListeningProvider {
-  async transcribe(audio: Buffer, format: "m4a" | "webm" | "wav" | "mp3", keyterms: string[]) {
+  async transcribe(audio: Buffer, format: "m4a" | "webm" | "wav" | "mp3", keyterms: string[], language?: string) {
     const model = env().SARVAM_STT_MODEL;
     const form = new FormData();
     form.set("file", new Blob([new Uint8Array(audio)], { type: { m4a: "audio/mp4", webm: "audio/webm", wav: "audio/wav", mp3: "audio/mpeg" }[format] }), `answer.${format}`);
     form.set("model", model);
     // Roman letters throughout, so "honeycomb" and "rani makkhi" can both be compared with the chapter's words.
-    form.set("mode", "translit");
-    form.set("language_code", "unknown");
+    form.set("mode", language ? "transcribe" : "translit");
+    form.set("language_code", (language && sarvamCode(language)) || "unknown");
     if (model === "saaras:v4" && keyterms.length) form.set("keyterms", JSON.stringify(keyterms.slice(0, 50).map((t) => t.slice(0, 64))));
     // The player is waiting on the beat, so give up quickly.
     const res = await post<{ transcript?: string | null }>(

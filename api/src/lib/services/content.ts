@@ -21,7 +21,7 @@ const STEPS = { concepts: 20, questions: 18, pairs: 12, connections: 10, check: 
 const AUDIO_ATTEMPTS = 2;
 
 /** One unreadable reply costs an attempt, not the whole book. Anything else, such as a bad key, still stops the job. */
-function tolerate(e: unknown): string[] {
+export function tolerate(e: unknown): string[] {
   if (e instanceof ProcessingError && e.code === "ai_invalid_output") return ["Your last reply was cut off or was not valid JSON. Keep it shorter."];
   throw e;
 }

@@ -1,23 +1,32 @@
 import { useEffect } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { fit, type Alphabet } from "@/lib/letters";
 import { color, font } from "@/lib/theme";
 import type { Mark } from "@/lib/types";
 import { Icon } from "../ui";
 
 const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+/** Indian scripts have hundreds of letters, so those puzzles come with the ones to choose from. */
+const PER_ROW = 7;
+function rowsOf(alphabet: Alphabet) {
+  if (!alphabet) return ROWS;
+  const keys = Object.keys(alphabet).sort();
+  const rows = Math.ceil(keys.length / PER_ROW);
+  return Array.from({ length: rows }, (_, i) => keys.slice(Math.round((i * keys.length) / rows), Math.round(((i + 1) * keys.length) / rows)).join(""));
+}
 export const MARKS: Record<Mark, { back: string; text: string; word: string }> = {
   correct: { back: color.leaf, text: "#FFFFFF", word: "right place" },
   present: { back: color.gold, text: color.ink, word: "wrong place" },
   absent: { back: "#6B7891", text: "#FFFFFF", word: "not in the word" },
 };
-export function Keyboard({ onLetter, onDelete, onEnter, marks = {}, used, disabled }: {
-  onLetter: (l: string) => void; onDelete?: () => void; onEnter?: () => void; marks?: Partial<Record<string, Mark>>; used?: boolean; disabled?: boolean;
+export function Keyboard({ onLetter, onDelete, onEnter, marks = {}, used, disabled, alphabet }: {
+  onLetter: (l: string) => void; onDelete?: () => void; onEnter?: () => void; marks?: Partial<Record<string, Mark>>; used?: boolean; disabled?: boolean; alphabet?: Alphabet;
 }) {
   useEffect(() => {
     if (Platform.OS !== "web" || disabled) return;
     const listen = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (/^[a-z]$/i.test(e.key)) onLetter(e.key.toUpperCase());
+      if (!alphabet && /^[a-z]$/i.test(e.key)) onLetter(e.key.toUpperCase());
       else if (e.key === "Backspace") onDelete?.();
       else if (e.key === "Enter") onEnter?.();
     };
@@ -26,20 +35,22 @@ export function Keyboard({ onLetter, onDelete, onEnter, marks = {}, used, disabl
   });
   const key = (l: string) => {
     const m = marks[l];
+    const label = alphabet?.[l] ?? l;
     return (
-      <Pressable key={l} accessibilityRole="button" accessibilityLabel={m ? `${l}, ${MARKS[m].word}` : l} disabled={disabled || (used && !!m)} onPress={() => onLetter(l)}
+      <Pressable key={l} accessibilityRole="button" accessibilityLabel={m ? `${label}, ${MARKS[m].word}` : label} disabled={disabled || (used && !!m)} onPress={() => onLetter(l)}
         style={({ pressed }) => [st.key, m && { backgroundColor: MARKS[m].back }, m === "absent" && { opacity: 0.55 }, pressed && { opacity: 0.5 }]}>
-        <Text maxFontSizeMultiplier={1.1} style={[st.letter, m && { color: MARKS[m].text }]}>{l}</Text>
+        <Text maxFontSizeMultiplier={1.1} style={[st.letter, { fontSize: 19 * fit(label) }, m && { color: MARKS[m].text }]}>{label}</Text>
       </Pressable>
     );
   };
+  const rows = rowsOf(alphabet);
   return (
     <View style={{ gap: 6, marginTop: "auto", paddingTop: 16 }}>
-      {ROWS.map((row, i) => (
+      {rows.map((row, i) => (
         <View key={row} style={{ flexDirection: "row", gap: 4, justifyContent: "center" }}>
-          {i === 2 && onEnter ? <Pressable accessibilityRole="button" accessibilityLabel="Enter" disabled={disabled} onPress={onEnter} style={[st.key, st.wide]}><Icon name="keyboard-return" /></Pressable> : null}
+          {i === rows.length - 1 && onEnter ? <Pressable accessibilityRole="button" accessibilityLabel="Enter" disabled={disabled} onPress={onEnter} style={[st.key, st.wide]}><Icon name="keyboard-return" /></Pressable> : null}
           {[...row].map(key)}
-          {i === 2 && onDelete ? <Pressable accessibilityRole="button" accessibilityLabel="Delete" disabled={disabled} onPress={onDelete} style={[st.key, st.wide]}><Icon name="backspace-outline" /></Pressable> : null}
+          {i === rows.length - 1 && onDelete ? <Pressable accessibilityRole="button" accessibilityLabel="Delete" disabled={disabled} onPress={onDelete} style={[st.key, st.wide]}><Icon name="backspace-outline" /></Pressable> : null}
         </View>
       ))}
     </View>

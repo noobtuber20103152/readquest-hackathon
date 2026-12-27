@@ -2,13 +2,16 @@ import { z } from "zod";
 import { antakshari, rap, spotlie } from "./audio-engines";
 import { verifyCrossword } from "./crossword";
 import { normalize } from "./grounding";
+import { LETTERS, readWord } from "./letters";
 import { InvalidMove, type GameEngine, type GameResult, type GameType, type Review } from "./types";
 import { readLine } from "./wordsearch";
 
 const page = z.number().int();
 const giveUp = z.object({ type: z.literal("giveUp") });
-const letters = z.string().regex(/^[A-Z]+$/);
-const clued = z.object({ word: letters, definition: z.string(), hint: z.string(), page });
+const letters = z.string().regex(new RegExp(`^[${LETTERS}]+$`));
+/** Only in puzzles with Indian letters. The app shows each stand-in character as the letter it stands for. */
+const alphabet = z.record(z.string(), z.string()).optional();
+const clued = z.object({ word: letters, definition: z.string(), hint: z.string(), page, alphabet });
 const engine = <C, S, M>(e: GameEngine<C, S, M>) => e;
 
 /* 1. Millionaire ------------------------------------------------------------------------------- */
@@ -94,9 +97,9 @@ export function markGuess(answer: string, guess: string): Mark[] {
 const WORDLE_TRIES = 6;
 interface WordleState { guesses: string[]; hint: boolean; over: boolean }
 export const wordle = engine({
-  content: clued.extend({ word: letters.length(5) }),
+  content: clued.extend({ word: letters.min(3).max(5) }),
   move: z.union([
-    z.object({ type: z.literal("guess"), word: z.string().trim().toUpperCase().regex(/^[A-Z]{5}$/, "Enter five letters.") }),
+    z.object({ type: z.literal("guess"), word: z.string().trim().toUpperCase().regex(new RegExp(`^[${LETTERS}]{3,5}$`)) }),
     z.object({ type: z.literal("hint") }),
     giveUp,
   ]),
@@ -104,6 +107,7 @@ export const wordle = engine({
   apply(c, s, m) {
     if (m.type === "giveUp") return { state: { ...s, over: true }, feedback: {} };
     if (m.type === "hint") return { state: { ...s, hint: true }, feedback: { hint: c.hint } };
+    if (m.word.length !== c.word.length) throw new InvalidMove(`Enter ${c.word.length} letters.`);
     if (s.guesses.includes(m.word)) throw new InvalidMove("You've already tried that word.");
     const guesses = [...s.guesses, m.word];
     return {
@@ -112,7 +116,7 @@ export const wordle = engine({
     };
   },
   view: (c, s) => ({
-    length: 5, tries: WORDLE_TRIES, definition: c.definition, hint: s.hint ? c.hint : null,
+    alphabet: c.alphabet, length: c.word.length, tries: WORDLE_TRIES, definition: c.definition, hint: s.hint ? c.hint : null,
     guesses: s.guesses.map((word) => ({ word, marks: markGuess(c.word, word) })), answer: s.over ? c.word : null,
   }),
   result(c, s) {
@@ -124,7 +128,7 @@ export const wordle = engine({
 function single(won: boolean, score: number, perfect: boolean, hintsUsed: number, c: z.infer<typeof clued>): GameResult {
   return {
     won, score, perfect: perfect && !hintsUsed, hintsUsed, correct: won ? 1 : 0, incorrect: won ? 0 : 1, bonusXP: 0,
-    reviews: [{ prompt: c.definition, answer: c.word, explanation: c.definition, correct: won, page: c.page }],
+    reviews: [{ prompt: c.definition, answer: readWord(c.word, c.alphabet), explanation: c.definition, correct: won, page: c.page }],
   };
 }
 
@@ -132,9 +136,10 @@ function single(won: boolean, score: number, perfect: boolean, hintsUsed: number
 const crosswordContent = z.object({
   rows: z.number().int().min(3).max(15),
   cols: z.number().int().min(3).max(15),
+  alphabet,
   entries: z.array(clued.extend({
     id: z.string(), number: z.number().int(), row: z.number().int(), col: z.number().int(), dir: z.enum(["across", "down"]),
-  })).min(5),
+  })).min(4),
 }).refine((c) => verifyCrossword(c.rows, c.cols, c.entries), "The crossword grid is not valid.");
 type CrosswordContent = z.infer<typeof crosswordContent>;
 type Entry = CrosswordContent["entries"][number];
@@ -143,7 +148,7 @@ const entryCells = (e: Entry) =>
   [...e.word].map((letter, i) => [`${e.row + (e.dir === "down" ? i : 0)},${e.col + (e.dir === "across" ? i : 0)}`, letter] as const);
 const solution = (c: CrosswordContent) => new Map<string, string>(c.entries.flatMap(entryCells));
 const solved = (e: Entry, cells: Record<string, string>) => entryCells(e).every(([k, l]) => cells[k] === l);
-const cellMap = z.record(z.string().regex(/^\d{1,2},\d{1,2}$/), z.string().regex(/^[A-Z]?$/));
+const cellMap = z.record(z.string().regex(/^\d{1,2},\d{1,2}$/), z.string().regex(new RegExp(`^[${LETTERS}]?$`)));
 export const crossword = engine({
   content: crosswordContent,
   move: z.union([
@@ -181,7 +186,7 @@ export const crossword = engine({
     };
   },
   view: (c, s) => ({
-    rows: c.rows, cols: c.cols, active: [...solution(c).keys()], cells: s.gaveUp ? Object.fromEntries(solution(c)) : s.cells, revealed: s.revealed,
+    alphabet: c.alphabet, rows: c.rows, cols: c.cols, active: [...solution(c).keys()], cells: s.gaveUp ? Object.fromEntries(solution(c)) : s.cells, revealed: s.revealed,
     entries: c.entries.map((e) => ({
       id: e.id, number: e.number, row: e.row, col: e.col, dir: e.dir, length: e.word.length, clue: e.definition, solved: solved(e, s.cells),
     })),
@@ -193,7 +198,7 @@ export const crossword = engine({
     return {
       won: !s.gaveUp, score: s.gaveUp ? 0 : 1 - s.revealed.length / solution(c).size, correct, incorrect: c.entries.length - correct,
       hintsUsed: s.revealed.length, perfect: !s.gaveUp && !s.revealed.length, bonusXP: 0,
-      reviews: c.entries.map((e, i) => ({ prompt: e.definition, answer: e.word, explanation: e.hint, correct: own[i], page: e.page })),
+      reviews: c.entries.map((e, i) => ({ prompt: e.definition, answer: readWord(e.word, c.alphabet), explanation: e.hint, correct: own[i], page: e.page })),
     };
   },
 });
@@ -333,7 +338,7 @@ interface HangmanState { guessed: string[]; hints: string[]; over: boolean }
 export const hangman = engine({
   content: clued,
   move: z.union([
-    z.object({ type: z.literal("letter"), letter: z.string().toUpperCase().regex(/^[A-Z]$/) }),
+    z.object({ type: z.literal("letter"), letter: z.string().toUpperCase().regex(new RegExp(`^[${LETTERS}]$`)) }),
     z.object({ type: z.literal("hint") }),
     giveUp,
   ]),
@@ -355,7 +360,7 @@ export const hangman = engine({
   view(c, s) {
     const misses = s.guessed.filter((l) => !c.word.includes(l));
     return {
-      definition: c.definition, slots: [...c.word].map((l) => (s.guessed.includes(l) ? l : null)), answer: s.over ? c.word : null,
+      alphabet: c.alphabet, definition: c.definition, slots: [...c.word].map((l) => (s.guessed.includes(l) ? l : null)), answer: s.over ? c.word : null,
       right: s.guessed.filter((l) => c.word.includes(l)), wrong: misses, attemptsLeft: HANGMAN_MISSES - misses.length, maxAttempts: HANGMAN_MISSES,
       hintAvailable: s.hints.length === 0, clue: s.hints.length ? c.hint : null,
     };
@@ -372,7 +377,8 @@ export const hangman = engine({
 const cell = z.tuple([z.number().int().min(0), z.number().int().min(0)]);
 const wordsearchContent = z.object({
   grid: z.array(letters),
-  words: z.array(clued.extend({ from: cell, to: cell })).min(8).max(12),
+  alphabet,
+  words: z.array(clued.extend({ from: cell, to: cell })).min(6).max(12),
 }).refine((c) => c.words.every((w) => readLine(c.grid, w.from, w.to) === w.word), "A word is missing from the grid.");
 interface WordSearchState { found: { word: string; from: [number, number]; to: [number, number] }[]; hinted: string[]; over: boolean }
 export const wordsearch = engine({
@@ -395,7 +401,7 @@ export const wordsearch = engine({
     return { state: { ...s, found, over: found.length === c.words.length }, feedback: { found: hit.word } };
   },
   view: (c, s) => ({
-    grid: c.grid, found: s.found, hints: c.words.filter((w) => s.hinted.includes(w.word)).map((w) => ({ word: w.word, cell: w.from })),
+    alphabet: c.alphabet, grid: c.grid, found: s.found, hints: c.words.filter((w) => s.hinted.includes(w.word)).map((w) => ({ word: w.word, cell: w.from })),
     words: c.words.map((w) => ({ word: w.word, clue: w.definition, found: s.found.some((f) => f.word === w.word) })),
     missed: s.over ? c.words.filter((w) => !s.found.some((f) => f.word === w.word)).map(({ word, from, to }) => ({ word, from, to })) : [],
   }),
@@ -406,7 +412,7 @@ export const wordsearch = engine({
     return {
       won, score: Math.max(0, s.found.length / n - s.hinted.length * 0.05), correct: s.found.length, incorrect: n - s.found.length,
       hintsUsed: s.hinted.length, perfect: won && !s.hinted.length, bonusXP: 0,
-      reviews: c.words.map((w) => ({ prompt: w.word, answer: w.definition, explanation: w.hint, correct: s.found.some((f) => f.word === w.word), page: w.page })),
+      reviews: c.words.map((w) => ({ prompt: readWord(w.word, c.alphabet), answer: w.definition, explanation: w.hint, correct: s.found.some((f) => f.word === w.word), page: w.page })),
     };
   },
 });

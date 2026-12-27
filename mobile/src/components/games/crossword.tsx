@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { bad, good, tap } from "@/lib/haptics";
+import { fit, showWord } from "@/lib/letters";
 import { color, font, GAMES } from "@/lib/theme";
 import type { GameProps, Views } from "@/lib/types";
 import { Button, IconButton, T } from "../ui";
@@ -74,13 +75,14 @@ export function Crossword({ view, busy, finished, play }: GameProps<"crossword">
           <View key={r} style={{ flexDirection: "row" }}>
             {Array.from({ length: view.cols }, (_, c) => {
               const k = `${r},${c}`;
+              const letter = showWord(shown[k] ?? "", view.alphabet);
               if (!active.has(k)) return <View key={k} style={{ width: size, height: size }} />;
               const bg = finished ? color.leafPale : k === cell ? color.gold : wrong.includes(k) ? color.ribbonPale : path.includes(k) ? color.goldPale : color.card;
               return (
-                <Pressable key={k} disabled={finished} onPress={() => press(k)} accessibilityRole="button" accessibilityState={{ selected: k === cell }} accessibilityLabel={`Row ${r + 1}, column ${c + 1}, ${shown[k] || "empty"}${wrong.includes(k) ? ", wrong" : ""}`}
+                <Pressable key={k} disabled={finished} onPress={() => press(k)} accessibilityRole="button" accessibilityState={{ selected: k === cell }} accessibilityLabel={`Row ${r + 1}, column ${c + 1}, ${letter || "empty"}${wrong.includes(k) ? ", wrong" : ""}`}
                   style={[st.cell, { width: size - 2, height: size - 2, backgroundColor: bg }, wrong.includes(k) && { borderColor: color.ribbon, borderWidth: 2 }]}>
                   {numbers.has(k) ? <Text allowFontScaling={false} style={[st.number, { fontSize: size * 0.26 }]}>{numbers.get(k)}</Text> : null}
-                  <Text allowFontScaling={false} style={{ fontFamily: font.display, fontSize: size * 0.54, lineHeight: size * 0.74, marginTop: size * 0.1, color: view.revealed.includes(k) ? GAMES.memory.cloth : color.ink }}>{shown[k] ?? ""}</Text>
+                  <Text allowFontScaling={false} style={{ fontFamily: font.display, fontSize: size * 0.54 * fit(letter), lineHeight: size * 0.74, marginTop: size * 0.1, color: view.revealed.includes(k) ? GAMES.memory.cloth : color.ink }}>{letter}</Text>
                 </Pressable>
               );
             })}
@@ -102,7 +104,7 @@ export function Crossword({ view, busy, finished, play }: GameProps<"crossword">
               <Button key={label} kind="plain" label={label === "Check" ? "Check" : `Show ${label.toLowerCase()}`} disabled={busy} onPress={() => act(move)} style={{ flex: 1, paddingHorizontal: 4, minHeight: 46 }} />
             ))}
           </View>
-          <Keyboard onLetter={type} onDelete={erase} />
+          <Keyboard alphabet={view.alphabet} onLetter={type} onDelete={erase} />
         </>
       )}
       <View style={{ marginTop: 20, gap: 4 }}>

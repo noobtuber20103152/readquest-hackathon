@@ -16,6 +16,7 @@ import { WordSearch } from "@/components/games/wordsearch";
 import { Wordle } from "@/components/games/wordle";
 import { Button, IconButton, Notice, Pending, Screen, T } from "@/components/ui";
 import { formatTime } from "@/lib/activity";
+import { ApiFailure } from "@/lib/api";
 import { color, GAMES } from "@/lib/theme";
 import type { GameProps, GameType } from "@/lib/types";
 import { useGame } from "@/lib/use-game";
@@ -37,7 +38,14 @@ function Game({ id }: { id: string }) {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => { leave(); return true; });
     return () => sub.remove();
   }, []);
-  if (!session) return <Screen back><Pending error={loadError} retry={() => start()} /></Screen>;
+  if (!session) {
+    return (
+      <Screen back>
+        <Pending error={loadError} retry={() => start()} />
+        {loadError instanceof ApiFailure && loadError.code === "games_not_ready" ? <Button label="Open the chapter" onPress={() => router.replace({ pathname: "/chapter/[id]", params: { id: id.slice(0, id.lastIndexOf("-")) } })} /> : null}
+      </Screen>
+    );
+  }
   if (outcome) return <Results outcome={outcome} onReplay={() => start(true)} />;
   const look = GAMES[session.gameType];
   const giveUp = () => {

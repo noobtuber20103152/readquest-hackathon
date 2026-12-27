@@ -10,6 +10,10 @@ Concept Rap, Antakshari and Spot the Lie. Sarvam 105B writes them, Bulbul perfor
 
 Hear any chapter in English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu, whatever language the book is in. Sarvam Translate writes the translation and Bulbul reads it aloud.
 
+## Playing in your language
+
+Choose a language on a chapter's screen, and all of that book's games, summaries and key ideas change to it. The same 11 languages work here. Word games use whole Indian letters, such as ক্ষ, with their own keys. A game won in any language counts toward the chapter.
+
 ## Adding books
 
 - **Several at once:** choose up to 10 PDF, Word or text files together. Two are made at a time and the rest wait their turn.

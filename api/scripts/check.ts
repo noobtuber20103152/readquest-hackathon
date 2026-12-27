@@ -98,6 +98,16 @@ async function main() {
     if (!(seconds > 0.3)) throw new Error("The audio could not be read");
   }, "Check SARVAM_API_KEY and that the account has credits.");
 
+  await check("Games in another language", async () => {
+    const { llm } = await import("../src/lib/ai/llm");
+    const { localisedItem } = await import("../src/lib/games/localised");
+    const term = { word: "HONEY", definition: "The sweet food that bees store", hint: "It fills the wax cells" };
+    const reply = await llm().localise("terms", [{ n: 1, ...term }], { name: "Bengali", script: "Bengali" });
+    const item = localisedItem("terms", { ...term, quote: "", page: 1 }, (reply.items as unknown[])?.[0], "bn");
+    if (!item) throw new Error(`The Bengali came back as "${JSON.stringify(reply).slice(0, 160)}"`);
+    console.log(`        "Honey" became "${(item as { word: string }).word}".`);
+  }, "Playing in another language needs this. Run it once more first, because the AI's reply varies.");
+
   await check("Sarvam translation", async () => {
     const { translation } = await import("../src/lib/ai/sarvam-translation");
     const text = await translation().translate("Bees make honey.", "en", "hi");

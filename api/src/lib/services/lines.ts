@@ -23,7 +23,7 @@ async function recording(uid: string, gameId: string, sessionId: string, key: st
   if (!s || s.gameId !== gameId || !doc.exists) throw notFound("That game session");
   const clip = engineFor(gameType).clip?.(JSON.parse(s.content), JSON.parse(s.state), key);
   if (!clip) throw notFound("That line");
-  const language = clip.hinglish ? "hi" : (doc.data()!.language as string);
+  const language = clip.hinglish ? "hi" : ((s.language ?? doc.data()!.language) as string);
   if (!speech().supports(language)) throw new ApiError(422, "language_unsupported", "Audio isn't available in this book's language yet.");
   const hash = createHash("sha256").update(JSON.stringify([clip.text, clip.voice, language, env().SARVAM_TTS_MODEL])).digest("hex").slice(0, 32);
   const file = files.line(uid, documentId, hash);

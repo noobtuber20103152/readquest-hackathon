@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { bad, good } from "@/lib/haptics";
+import { fit, showWord } from "@/lib/letters";
 import { color, font } from "@/lib/theme";
 import type { GameProps, Mark } from "@/lib/types";
 import { Button, T } from "../ui";
@@ -16,6 +17,7 @@ export function Hangman({ view, busy, finished, play }: GameProps<"hangman">) {
     if (res) (res.feedback.correct ? good : bad)();
   };
   const n = view.slots.length;
+  const show = (l: string) => showWord(l, view.alphabet);
   return (
     <View style={{ flex: 1 }}>
       <View style={st.pages} accessible accessibilityLabel={`${view.attemptsLeft} wrong guesses left`}>
@@ -26,15 +28,16 @@ export function Hangman({ view, busy, finished, play }: GameProps<"hangman">) {
       </View>
       <T kind="small" style={{ textAlign: "center", marginBottom: 14 }}>{view.attemptsLeft === 1 ? "1 page left" : `${view.attemptsLeft} pages left`}</T>
       <T style={{ textAlign: "center", marginBottom: 20 }}>{view.definition}.</T>
-      <View style={{ flexDirection: "row", gap: 5, justifyContent: "center" }} accessible accessibilityLabel={`Word: ${view.slots.map((l) => l ?? "blank").join(", ")}`}>
-        {view.slots.map((l, i) => (
-          <View key={i} style={[st.slot, { maxWidth: n > 8 ? 30 : 40 }]}><Text maxFontSizeMultiplier={1.1} style={[st.letter, { fontSize: n > 8 ? 24 : 30 }, !l && { color: color.ribbon }]}>{l ?? view.answer?.[i] ?? " "}</Text></View>
-        ))}
+      <View style={{ flexDirection: "row", gap: 5, justifyContent: "center" }} accessible accessibilityLabel={`Word: ${view.slots.map((l) => (l ? show(l) : "blank")).join(", ")}`}>
+        {view.slots.map((l, i) => {
+          const letter = show(l ?? view.answer?.[i] ?? " ");
+          return <View key={i} style={[st.slot, { maxWidth: n > 8 ? 30 : view.alphabet ? 56 : 40 }]}><Text maxFontSizeMultiplier={1.1} style={[st.letter, { fontSize: (n > 8 ? 24 : 30) * fit(letter) }, !l && { color: color.ribbon }]}>{letter}</Text></View>;
+        })}
       </View>
       <View style={{ minHeight: 56, marginTop: 14, alignItems: "center", justifyContent: "center" }}>
         {view.clue ? <T style={{ textAlign: "center" }}>{view.clue}.</T> : view.hintAvailable && !finished ? <Button kind="quiet" icon="lightbulb-on-outline" label="Reveal a letter" disabled={busy} onPress={() => play({ type: "hint" })} /> : null}
       </View>
-      {!finished ? <Keyboard used marks={marks} disabled={busy} onLetter={guess} /> : null}
+      {!finished ? <Keyboard alphabet={view.alphabet} used marks={marks} disabled={busy} onLetter={guess} /> : null}
     </View>
   );
 }

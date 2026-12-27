@@ -126,7 +126,7 @@ export function Antakshari({ view, finished, play, gameId, sessionId }: GameProp
   if (phase === "ready" || !shown?.round) {
     return (
       <Ready icon="account-voice" title="Antakshari" resume={view.number > 1} onStart={begin}
-        steps={["Listen to the clue from your chapter.", "Say the answer out loud. English, Hindi or Hinglish all work.", "Every right answer in a row speeds up the beat. Three misses end the game."]}>
+        steps={["Listen to the clue from your chapter.", view.hasHinglish ? "Say the answer out loud. English, Hindi or Hinglish all work." : "Say the answer out loud.", "Every right answer in a row speeds up the beat. Three misses end the game."]}>
         {problem ? <Notice>{problem}</Notice> : null}
         {view.hasHinglish ? <Choice label="Clues in" value={language} onChange={setLanguage} options={[{ value: "book", label: "Book's language", icon: "book-open-variant" }, { value: "hinglish", label: "Hinglish", icon: "translate" }]} /> : null}
         <Choice label="Answer by" value={mode} onChange={setMode} options={[{ value: "speak", label: "Speaking", icon: "microphone" }, { value: "type", label: "Typing", icon: "keyboard-outline" }]} />

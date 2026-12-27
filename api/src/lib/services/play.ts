@@ -9,16 +9,18 @@ import { buildGame } from "../games/build";
 import { engineFor } from "../games/engines";
 import { normalize } from "../games/grounding";
 import type { ChapterKnowledge } from "../games/knowledge";
+import { readWord } from "../games/letters";
 import { advance, newCycle, nextGame, type GameQueue } from "../games/queue";
 import { ACHIEVEMENTS, gameXP, levelFor, nextStreak, XP, type Totals } from "../games/rewards";
 import { GAME_TYPES, InvalidMove, type GameType } from "../games/types";
 import { dayIn, spendDailyQuota, type Caller } from "../http";
-import { chapterIdFor, chapterRef, documentIdOf, documentRef, gameIdFor, gameRef, parseGameId, progressRef, queueRef, sessionRef, user } from "../paths";
+import { chapterIdFor, chapterRef, documentIdOf, documentRef, gameIdFor, gameRef, parseGameId, progressRef, queueRef, sessionRef, translatedIdFor, user } from "../paths";
 import { files, readJson } from "../storage";
 import { z } from "zod";
 import { searchChunks } from "../vectors";
 import { newProgress } from "./pipeline";
 import { availableGames, requireUnlocked } from "./progress";
+import { ensureTranslated, nameOf } from "./translations";
 
 export const asQueue = (d: FirebaseFirestore.DocumentData): GameQueue => ({
   // Queues saved before a game was added don't list it yet.
@@ -56,21 +58,33 @@ function present(id: string, s: FirebaseFirestore.DocumentData) {
 
 export async function startGame(uid: string, gameId: string, restart: boolean) {
   const { chapterId, documentId, gameType } = parseGameId(gameId);
-  await requireUnlocked(uid, chapterId);
+  const { chapter } = await requireUnlocked(uid, chapterId);
+  const language = (chapter.gameLanguage as string | null | undefined) ?? null;
+  if (language && chapter.translations?.[language]?.status !== "ready") {
+    await ensureTranslated(uid, chapterId);
+    throw new ApiError(409, "games_not_ready", `This chapter's games aren't ready in ${nameOf(language)} yet. Open the chapter to see how far they are.`);
+  }
   const sessions = user(uid).collection("gameSessions");
   const active = (await sessions.where("gameId", "==", gameId).where("status", "==", "active").limit(1).get()).docs[0];
-  if (active && !restart) return present(active.id, active.data());
+  if (active && !restart && (active.data().language ?? null) === language) return present(active.id, active.data());
   if (active) await active.ref.update({ status: "abandoned" });
 
   const game = (await gameRef(uid, gameId).get()).data();
   if (!game) throw notFound("That game");
-  if (game.status !== "ready") throw new ApiError(409, "game_unavailable", "This chapter doesn't have enough material for this game yet.");
+  if (!availableGames(chapter).includes(gameType)) throw new ApiError(409, "game_unavailable", "This chapter doesn't have enough material for this game yet.");
   // Each new session uses the next variant, so a replay is a fresh puzzle from the same chapter.
   const variant = (game.plays as number | undefined) ?? 0;
-  let content: unknown = variant === 0 ? JSON.parse(game.gameContent) : null;
-  content ??= buildGame(gameType, await readJson<ChapterKnowledge>(files.knowledge(uid, documentId, chapterId)), chapterId, variant) ?? JSON.parse(game.gameContent);
+  let content: unknown;
+  if (language) {
+    const id = translatedIdFor(chapterId, language);
+    const knowledge = await readJson<ChapterKnowledge>(files.knowledge(uid, documentId, id));
+    content = buildGame(gameType, knowledge, id, variant, language) ?? buildGame(gameType, knowledge, id, 0, language);
+  } else {
+    content = variant === 0 ? JSON.parse(game.gameContent) : null;
+    content ??= buildGame(gameType, await readJson<ChapterKnowledge>(files.knowledge(uid, documentId, chapterId)), chapterId, variant) ?? JSON.parse(game.gameContent);
+  }
   const session = {
-    documentId, chapterId, gameId, gameType, variant, content: JSON.stringify(content), state: JSON.stringify(engineFor(gameType).init(content)),
+    documentId, chapterId, gameId, gameType, language, variant, content: JSON.stringify(content), state: JSON.stringify(engineFor(gameType).init(content)),
     status: "active", startedAt: Timestamp.now(), completedAt: null, score: 0, accuracy: 0, hintsUsed: 0, xpEarned: 0,
   };
   const ref = sessions.doc();
@@ -94,7 +108,7 @@ async function hear(uid: string, gameId: string, sessionId: string, rawMove: unk
   if (s.status !== "active") throw new ApiError(409, "game_over", "This game has already finished.");
   await spendDailyQuota(uid, "spoken-answers", env().SPOKEN_ANSWERS_PER_DAY);
   try {
-    const heard = await listening().transcribe(Buffer.from(spoken.data.audio, "base64"), spoken.data.format, engine.keyterms(JSON.parse(s.content)));
+    const heard = await listening().transcribe(Buffer.from(spoken.data.audio, "base64"), spoken.data.format, engine.keyterms(JSON.parse(s.content)), s.language ?? undefined);
     return { type: "say", heard: heard.slice(0, 300) };
   } catch (e) {
     if (e instanceof ApiError) throw e;
@@ -129,7 +143,7 @@ export async function submitMove(uid: string, gameId: string, sessionId: string,
   const m = move.data as { type: string; name?: string };
   if (gameType === "millionaire" && m.name === "askAi") {
     const q = outcome.content.questions[outcome.before.answers.length];
-    const note = await askAI(uid, outcome.session.chapterId, q);
+    const note = await askAI(uid, outcome.session.chapterId, q, outcome.session.language);
     if (note) {
       const state = JSON.stringify({ ...JSON.parse(outcome.session.state), note });
       outcome.session.state = state;
@@ -141,12 +155,12 @@ export async function submitMove(uid: string, gameId: string, sessionId: string,
 }
 
 /** A tutor's explanation from the chapter's own passages. Null falls back to the note written with the question. */
-async function askAI(uid: string, chapterId: string, q: { question: string; options: string[]; answer: number }): Promise<string | null> {
+async function askAI(uid: string, chapterId: string, q: { question: string; options: string[]; answer: number }, language?: string | null): Promise<string | null> {
   try {
     await spendDailyQuota(uid, "ask-ai", 60);
     const passages = await searchChunks(uid, q.question, { chapterId, topK: 3 });
     if (!passages.length) return null;
-    const text = (await llm().explain({ question: q.question, options: q.options, passages: passages.map((p) => p.text) })).trim().slice(0, 700);
+    const text = (await llm().explain({ question: q.question, options: q.options, passages: passages.map((p) => p.text), ...(language && { language: nameOf(language) }) })).trim().slice(0, 700);
     return text && !normalize(text).includes(normalize(q.options[q.answer])) ? text : null;
   } catch {
     return null;
@@ -159,7 +173,7 @@ export async function completeGame({ uid, timezone }: Caller, gameId: string, se
   const engine = engineFor(gameType);
   const today = dayIn(timezone);
   const u = user(uid);
-  return db().runTransaction(async (tx) => {
+  const outcome = await db().runTransaction(async (tx) => {
     const s = (await tx.get(sessionRef(uid, sessionId))).data();
     if (!s || s.gameId !== gameId) throw notFound("That game session");
     if (s.status === "completed") return JSON.parse(s.outcome);
@@ -255,7 +269,7 @@ export async function completeGame({ uid, timezone }: Caller, gameId: string, se
     // Per-concept accuracy drives "needs revision".
     const byConcept = new Map<string, { name: string; right: number; wrong: number }>();
     result.reviews.forEach((r, i) => {
-      const name: string = gameType === "millionaire" ? content.questions[i].concept : ["wordle", "hangman"].includes(gameType) ? content.word : gameType === "crossword" ? content.entries[i].word
+      const name: string = gameType === "millionaire" ? content.questions[i].concept : ["wordle", "hangman"].includes(gameType) ? readWord(content.word, content.alphabet) : gameType === "crossword" ? readWord(content.entries[i].word, content.alphabet)
         : gameType === "rap" ? content.bars[i].word : gameType === "antakshari" && content.rounds[i].kind !== "next" ? content.rounds[i].answer : "";
       if (!name) return;
       const entry = byConcept.get(normalize(name)) ?? { name, right: 0, wrong: 0 };
@@ -284,4 +298,7 @@ export async function completeGame({ uid, timezone }: Caller, gameId: string, se
     });
     return outcome;
   });
+  // Start on the next chapter's games now, so a reader in another language waits less.
+  if (outcome.unlockedChapterId) await ensureTranslated(uid, outcome.unlockedChapterId).catch(() => {});
+  return outcome;
 }

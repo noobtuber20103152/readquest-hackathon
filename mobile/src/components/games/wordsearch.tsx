@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
 import { bad, good } from "@/lib/haptics";
+import { fit, showWord } from "@/lib/letters";
 import { color, font } from "@/lib/theme";
 import type { Cell, GameProps } from "@/lib/types";
 import { usePan } from "@/lib/use-pan";
@@ -24,6 +25,7 @@ function snap(from: Cell, to: Cell, n: number): Cell {
 
 export function WordSearch({ view, busy, finished, play }: GameProps<"wordsearch">) {
   const n = view.grid.length;
+  const show = (word: string) => showWord(word, view.alphabet);
   const [width, setWidth] = useState(0);
   const [line, setLine] = useState<{ from: Cell; to: Cell } | null>(null);
   const size = width / n;
@@ -69,7 +71,7 @@ export function WordSearch({ view, busy, finished, play }: GameProps<"wordsearch
   const found = view.words.filter((w) => w.found).length;
   return (
     <View style={{ gap: 14 }}>
-      <View {...pan} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessible accessibilityLabel={`Letter grid, ${n} by ${n}. Rows: ${view.grid.join("; ")}`} style={{ aspectRatio: 1, backgroundColor: color.card, borderRadius: 12, overflow: "hidden" }}>
+      <View {...pan} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessible accessibilityLabel={`Letter grid, ${n} by ${n}. Rows: ${view.grid.map(show).join("; ")}`} style={{ aspectRatio: 1, backgroundColor: color.card, borderRadius: 12, overflow: "hidden" }}>
         {width ? (
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             <Svg width={width} height={width} style={StyleSheet.absoluteFill}>
@@ -78,15 +80,15 @@ export function WordSearch({ view, busy, finished, play }: GameProps<"wordsearch
               {view.hints.filter((h) => !view.words.find((w) => w.word === h.word)?.found).map((h) => stroke(h.cell, h.cell, color.gold, `h${h.word}`))}
               {line ? stroke(line.from, line.to, "#7CC6E8", "now", 0.75) : null}
             </Svg>
-            {view.grid.map((row, r) => <View key={r} style={{ flexDirection: "row" }}>{[...row].map((l, c) => <View key={c} style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}><Text allowFontScaling={false} style={{ fontFamily: font.display, fontSize: size * 0.56, lineHeight: size * 0.8, color: color.ink }}>{l}</Text></View>)}</View>)}
+            {view.grid.map((row, r) => <View key={r} style={{ flexDirection: "row" }}>{[...row].map((l, c) => <View key={c} style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}><Text allowFontScaling={false} style={{ fontFamily: font.display, fontSize: size * 0.56 * fit(show(l)), lineHeight: size * 0.8, color: color.ink }}>{show(l)}</Text></View>)}</View>)}
           </View>
         ) : null}
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><View style={{ flex: 1 }}><Bar label="Words found" value={(found / view.words.length) * 100} tint={color.leaf} /></View><T kind="strong">{found} of {view.words.length}</T></View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {view.words.map((w) => (
-          <View key={w.word} accessible accessibilityLabel={`${w.word}${w.found ? ", found" : ""}`} style={[st.word, w.found && { backgroundColor: color.leafPale }]}>
-            <T kind="strong" style={[{ fontSize: 15 }, w.found && { textDecorationLine: "line-through", color: color.leaf }]}>{w.word}</T>
+          <View key={w.word} accessible accessibilityLabel={`${show(w.word)}${w.found ? ", found" : ""}`} style={[st.word, w.found && { backgroundColor: color.leafPale }]}>
+            <T kind="strong" style={[{ fontSize: 15 }, w.found && { textDecorationLine: "line-through", color: color.leaf }]}>{show(w.word)}</T>
           </View>
         ))}
       </View>
