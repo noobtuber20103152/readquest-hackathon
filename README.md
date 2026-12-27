@@ -6,6 +6,10 @@ Upload a book, and every chapter becomes eleven games, an audiobook and a stop o
 
 Concept Rap, Antakshari and Spot the Lie. Sarvam 105B writes them, Bulbul performs them and Saaras listens to spoken answers.
 
+## Listening
+
+Hear any chapter in English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu, whatever language the book is in. Sarvam Translate writes the translation and Bulbul reads it aloud.
+
 ## Adding books
 
 - **Several at once:** choose up to 10 PDF, Word or text files together. Two are made at a time and the rest wait their turn.

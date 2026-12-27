@@ -164,6 +164,8 @@ export const files = {
   knowledge: (uid: string, documentId: string, chapterId: string) => `users/${uid}/documents/${documentId}/knowledge/${chapterId}.json`,
   audio: (uid: string, documentId: string, chapterId: string, n: number) =>
     `users/${uid}/documents/${documentId}/audio/${chapterId}/${String(n).padStart(4, "0")}.mp3`,
+  /** A chapter translated for one audiobook, as a list of pieces. */
+  translation: (uid: string, documentId: string, audiobookId: string) => `users/${uid}/documents/${documentId}/translations/${audiobookId}.json`,
   line: (uid: string, documentId: string, hash: string) => `users/${uid}/documents/${documentId}/lines/${hash}.mp3`,
 };
 export const saveJson = (file: string, value: unknown) => storage().save(file, JSON.stringify(value), "application/json");

@@ -6,6 +6,8 @@ import { bookText, respond } from "./book";
 /** Local stand-ins for the Sarvam and Upstash HTTP APIs, so tests run the real client code without keys or cost. */
 export interface Providers {
   calls: string[];
+  /** The language of each request to the stand-in voice. */
+  voiced: string[];
   failNext: Set<string>;
   /** What the stand-in for Saaras "hears" next, whatever the recording holds. */
   heard: string;
@@ -32,6 +34,7 @@ export function silentMp3(frames: number) {
 
 export async function startProviders(port: number): Promise<Providers> {
   const calls: string[] = [];
+  const voiced: string[] = [];
   const failNext = new Set<string>();
   const state = { heard: "", thinkMs: Number(process.env.SAMPLE_THINK_MS ?? 0), scan: samplePages };
   const readings = new Map<string, { first: number; count: number; asked: number; fails: boolean }>();
@@ -88,7 +91,14 @@ export async function startProviders(port: number): Promise<Providers> {
       calls.push("tts");
       if (failNext.delete("tts")) return send(400, { error: "forced failure" });
       if (!body.language_code || body.text.length > 2500) return send(422, { error: "bad request" });
+      voiced.push(body.language_code);
       return send(200, { audios: [silentMp3(Math.ceil((body.text.length / 15) * (1000 / 24))).toString("base64")] });
+    }
+    if (url === "/translate") {
+      calls.push("translate");
+      if (failNext.delete("translate")) return send(400, { error: "forced failure" });
+      if (body.input.length > 2000 || body.model !== "sarvam-translate:v1" || body.source_language_code === body.target_language_code) return send(422, { error: "bad request" });
+      return send(200, { translated_text: `(${body.target_language_code}) ${body.input}`, source_language_code: body.source_language_code });
     }
     if (url === "/upsert-data") {
       for (const v of [body].flat()) vectors.set(v.id, v);
@@ -111,5 +121,5 @@ export async function startProviders(port: number): Promise<Providers> {
     send(404, { error: `no stand-in for ${url}` });
   });
   await new Promise<void>((r) => server.listen(port, "127.0.0.1", r));
-  return Object.assign(state, { calls, failNext, vectors, close: () => server.close() });
+  return Object.assign(state, { calls, voiced, failNext, vectors, close: () => server.close() });
 }

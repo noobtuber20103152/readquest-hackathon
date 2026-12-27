@@ -1,9 +1,10 @@
 import { db } from "./firebase";
 import { notFound } from "./errors";
+import { LANGUAGES } from "./languages";
 import { GAME_TYPES, type GameType } from "./games/types";
 
 // IDs carry their parents, so /chapters/:id and /games/:id resolve without a cross-user query.
-//   document  d<random>          chapter  <document>-c001          game  <chapter>-wordle
+//   document  d<random>          chapter  <document>-c001          game  <chapter>-wordle          translated audio  <chapter>-hi
 const DOC = /^d[a-z0-9]{12,32}$/;
 const CHAPTER = /^(d[a-z0-9]{12,32})-c\d{3}$/;
 
@@ -35,8 +36,16 @@ export const sessionRef = (uid: string, id: string) => {
   if (!/^[A-Za-z0-9]{10,40}$/.test(id)) throw notFound("That game session");
   return user(uid).collection("gameSessions").doc(id);
 };
+/** In the book's own language an audiobook shares its chapter's ID. A translated one adds the language, such as `d…-c001-hi`. */
+export const audiobookIdFor = (chapterId: string, language: string, original: string) => (language === original ? chapterId : `${chapterId}-${language}`);
+export function chapterIdOfAudiobook(id: string): string {
+  const language = LANGUAGES.find((l) => id.endsWith(`-${l.code}`));
+  const chapterId = language ? id.slice(0, -(language.code.length + 1)) : id;
+  documentIdOf(chapterId);
+  return chapterId;
+}
 export const audiobookRef = (uid: string, id: string) => {
-  documentIdOf(id);
+  chapterIdOfAudiobook(id);
   return user(uid).collection("audiobooks").doc(id);
 };
 export const jobs = () => db().collection("jobs");

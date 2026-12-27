@@ -22,7 +22,8 @@ Errors look like `{ "error": { "code": "chapter_locked", "message": "Finish the 
 | POST | `/chapters/:id/activity` | `kind: read or listen, seconds` | Records time spent |
 | POST | `/chapters/:id/games/generate` | | Tries again to build missing games |
 | GET | `/chapters/:id/games/next` | | Next game and the shuffled order |
-| POST | `/chapters/:id/audiobook` | | Creates the audiobook, or returns the existing one |
+| GET | `/chapters/:id/audiobook` | | The languages it can be heard in, which are recorded, and the last one heard |
+| POST | `/chapters/:id/audiobook` | `language?` | Creates the audiobook in that language (the book's own if left out), or returns the existing one. A translated one has the ID `{chapterId}-{language}` |
 | GET | `/audiobooks/:id/status` | | Progress, then segments with playable URLs |
 | PUT | `/audiobooks/:id/position` | `position` | Saves the place, in seconds |
 | GET | `/audiobooks/:id/segments/:n` | | Audio relay for storage without signed URLs (local only) |

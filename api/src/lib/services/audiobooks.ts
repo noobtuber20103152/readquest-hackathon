@@ -1,10 +1,12 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { speech } from "../ai/sarvam-speech";
+import { translation } from "../ai/sarvam-translation";
 import { env } from "../env";
 import { ApiError, notFound } from "../errors";
 import { spendDailyQuota, type Caller } from "../http";
-import { audiobookRef, chapterRef, documentIdOf } from "../paths";
-import { files, readJson, storage } from "../storage";
+import { LANGUAGES } from "../languages";
+import { audiobookIdFor, audiobookRef, chapterIdOfAudiobook, chapterRef, documentIdOf, user } from "../paths";
+import { files, readJson, saveJson, storage } from "../storage";
 import { enqueue, resumeIfStalled, type JobContext } from "./jobs";
 import type { StoredChapter } from "./pipeline";
 import { requireUnlocked } from "./progress";
@@ -15,23 +17,50 @@ interface Segment {
   characters: number;
 }
 
-export async function requestAudiobook(caller: Caller, chapterId: string) {
+const storedChapter = (uid: string, chapterId: string) => readJson<StoredChapter>(files.chapter(uid, documentIdOf(chapterId), chapterId));
+
+/** The languages a chapter can be heard in, the book's own first, and the one heard last. */
+export async function audiobookLanguages(uid: string, chapterId: string) {
+  const { chapter } = await requireUnlocked(uid, chapterId);
+  const [{ language: original }, made] = await Promise.all([storedChapter(uid, chapterId), user(uid).collection("audiobooks").where("chapterId", "==", chapterId).get()]);
+  const books = made.docs.map((d) => d.data());
+  const usedAt = (b: FirebaseFirestore.DocumentData) => (b.playedAt ?? b.createdAt).toMillis() as number;
+  const latest = books.filter((b) => b.generationStatus !== "failed").sort((a, b) => usedAt(b) - usedAt(a))[0];
+  return {
+    title: chapter.title as string,
+    original,
+    last: (latest?.language ?? null) as string | null,
+    languages: LANGUAGES.filter((l) => speech().supports(l.code))
+      .map((l) => ({ ...l, status: (books.find((b) => b.language === l.code)?.generationStatus ?? "none") as string }))
+      .sort((a, b) => Number(b.code === original) - Number(a.code === original)),
+  };
+}
+
+/** Without a language, the audio is in the book's own. */
+export async function requestAudiobook(caller: Caller, chapterId: string, wanted?: string) {
   const { uid } = caller;
   await requireUnlocked(uid, chapterId);
   const chapter = (await chapterRef(uid, chapterId).get()).data()!;
-  const ref = audiobookRef(uid, chapterId);
+  const { language: original } = await storedChapter(uid, chapterId);
+  const language = wanted ?? original;
+  const id = audiobookIdFor(chapterId, language, original);
+  const ref = audiobookRef(uid, id);
   const existing = (await ref.get()).data();
-  if (existing && existing.generationStatus !== "failed") return audiobookStatus(uid, chapterId);
-  const { language } = await readJson<StoredChapter>(files.chapter(uid, documentIdOf(chapterId), chapterId));
-  if (!speech().supports(language)) throw new ApiError(422, "language_unsupported", "Audio isn't available in this chapter's language yet.");
+  if (existing && existing.generationStatus !== "failed") return audiobookStatus(uid, id);
+  if (!speech().supports(language)) throw new ApiError(422, "language_unsupported", "Audio isn't available in that language yet.");
   await spendDailyQuota(uid, "audiobooks", env().AUDIOBOOKS_PER_DAY);
   await ref.set({
     documentId: documentIdOf(chapterId), chapterId, title: chapter.title, chapterNumber: chapter.chapterNumber, language, provider: speech().name, voice: speech().voice,
     generationStatus: "queued", progress: 0, segments: existing?.segments ?? [], duration: 0, position: 0, error: null, createdAt: Timestamp.now(),
   });
-  await chapterRef(uid, chapterId).update({ audiobookStatus: "generating" });
-  await enqueue("audiobook", uid, chapterId);
-  return audiobookStatus(uid, chapterId);
+  await markChapter(uid, id, "generating");
+  await enqueue("audiobook", uid, id);
+  return audiobookStatus(uid, id);
+}
+
+/** A chapter shows the state of the audio in its own language only. */
+async function markChapter(uid: string, id: string, audiobookStatus: "generating" | "completed" | "failed") {
+  if (id === chapterIdOfAudiobook(id)) await chapterRef(uid, id).update({ audiobookStatus });
 }
 
 export async function audiobookStatus(uid: string, id: string) {
@@ -50,32 +79,51 @@ export async function audiobookStatus(uid: string, id: string) {
   };
 }
 
-export async function runAudiobookJob({ uid, targetId: chapterId, checkpoint }: JobContext) {
-  const ref = audiobookRef(uid, chapterId);
+export async function runAudiobookJob({ uid, targetId: id, checkpoint }: JobContext) {
+  const ref = audiobookRef(uid, id);
   const book = (await ref.get()).data();
   if (!book) return;
-  const documentId = documentIdOf(chapterId);
-  const { text, language } = await readJson<StoredChapter>(files.chapter(uid, documentId, chapterId));
+  const { documentId, language } = book;
+  const chapter = await storedChapter(uid, chapterIdOfAudiobook(id));
+  const translated = language !== chapter.language;
+  // Translating is the quicker half, so it fills the first fifth of the bar.
+  const share = translated ? 20 : 0;
+  await ref.update({ generationStatus: "generating" });
+  const text = translated
+    ? await translateChapter(files.translation(uid, documentId, id), chapter, language, checkpoint, (done) => ref.update({ progress: Math.round(done * share) }))
+    : chapter.text;
   const parts = splitForSpeech(text, speech().maxChars);
   const done = new Map((book.segments as Segment[]).map((s) => [s.index, s]));
-  await ref.update({ generationStatus: "generating" });
   for (const [index, part] of parts.entries()) {
     if (done.has(index)) continue;
     checkpoint();
     const audio = await speech().generateSpeech(part, language);
-    await storage().save(files.audio(uid, documentId, chapterId, index), audio, "audio/mpeg");
+    await storage().save(files.audio(uid, documentId, id, index), audio, "audio/mpeg");
     done.set(index, { index, duration: mp3Duration(audio), characters: part.length });
     const segments = [...done.values()].sort((a, b) => a.index - b.index);
-    await ref.update({ segments, progress: Math.round((done.size / parts.length) * 100) });
+    await ref.update({ segments, progress: Math.round(share + (done.size / parts.length) * (100 - share)) });
   }
   const duration = [...done.values()].reduce((sum, s) => sum + s.duration, 0);
   await ref.update({ generationStatus: "completed", progress: 100, duration, completedAt: Timestamp.now() });
-  await chapterRef(uid, chapterId).update({ audiobookStatus: "completed" });
+  await markChapter(uid, id, "completed");
 }
 
-export async function failAudiobook(uid: string, chapterId: string, error: unknown) {
-  await audiobookRef(uid, chapterId).update({ generationStatus: "failed", error });
-  await chapterRef(uid, chapterId).update({ audiobookStatus: "failed" });
+/** Each piece is saved as it arrives, so an interrupted run never pays for it twice and always gets the same wording. */
+async function translateChapter(file: string, chapter: StoredChapter, to: string, checkpoint: () => void, report: (done: number) => Promise<unknown>) {
+  const pieces = splitForSpeech(chapter.text, translation().maxChars);
+  const done = (await storage().size(file)) === null ? [] : await readJson<string[]>(file);
+  while (done.length < pieces.length) {
+    checkpoint();
+    done.push(await translation().translate(pieces[done.length], chapter.language, to));
+    await saveJson(file, done);
+    await report(done.length / pieces.length);
+  }
+  return done.join("\n\n");
+}
+
+export async function failAudiobook(uid: string, id: string, error: unknown) {
+  await audiobookRef(uid, id).update({ generationStatus: "failed", error });
+  await markChapter(uid, id, "failed");
 }
 
 export async function savePosition(uid: string, id: string, position: number) {

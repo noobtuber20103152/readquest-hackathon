@@ -80,8 +80,14 @@ export interface Analytics {
   needsRevision: ConceptStat[];
   strongest: ConceptStat[];
 }
+export interface AudioLanguages {
+  title: string;
+  original: string;
+  last: string | null;
+  languages: { code: string; name: string; nativeName: string; status: "none" | Audiobook["generationStatus"] }[];
+}
 export interface Audiobook {
-  id: string; title: string; chapterNumber: number; documentId: string; generationStatus: "queued" | "generating" | "completed" | "failed";
+  id: string; chapterId: string; language: string; title: string; chapterNumber: number; documentId: string; generationStatus: "queued" | "generating" | "completed" | "failed";
   progress: number; duration: number; position: number; error: { message: string } | null;
   segments: { index: number; duration: number; url: string; needsAuth: boolean }[];
 }

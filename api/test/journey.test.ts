@@ -287,6 +287,40 @@ describe("a reader's journey", () => {
     expect((await ok("GET", `/api/audiobooks/${first}/status`)).position).toBe(42);
   });
 
+  it("records the same chapter in another language, translating it only once", async () => {
+    const options = await ok("GET", `/api/chapters/${first}/audiobook`);
+    expect(options).toMatchObject({ original: "en", last: "en" });
+    expect(options.languages).toHaveLength(11);
+    expect(options.languages[0]).toMatchObject({ code: "en", status: "completed" });
+    const count = (name: string) => stack.services.calls.filter((c) => c === name).length;
+
+    // The voice fails after the translation is done, so trying again must reuse the translation.
+    stack.services.failNext.add("tts");
+    const { id } = await ok("POST", `/api/chapters/${first}/audiobook`, { language: "or" });
+    expect(id).toBe(`${first}-or`);
+    await until(`/api/audiobooks/${id}/status`, (a) => a.generationStatus === "failed");
+    const translated = count("translate");
+    expect(translated).toBeGreaterThan(0);
+    stack.services.voiced.length = 0;
+    await ok("POST", `/api/chapters/${first}/audiobook`, { language: "or" });
+    const book = await until(`/api/audiobooks/${id}/status`, (a) => a.generationStatus === "completed");
+    expect(book).toMatchObject({ language: "or", chapterId: first, position: 0, progress: 100 });
+    expect(count("translate")).toBe(translated);
+    expect(new Set(stack.services.voiced)).toEqual(new Set(["od-IN"]));
+    const [{ url, needsAuth }] = book.segments;
+    expect((await fetch(needsAuth ? stack.base + url : url, { headers: { ...(needsAuth && { Authorization: `Bearer ${emulatorToken(uid)}` }) } })).status).toBe(200);
+
+    // Each language keeps its own place, and the book's own language is never translated.
+    await ok("PUT", `/api/audiobooks/${id}/position`, { position: 7 });
+    expect((await ok("GET", `/api/audiobooks/${first}/status`)).position).toBe(42);
+    expect(await ok("GET", `/api/chapters/${first}/audiobook`)).toMatchObject({ last: "or" });
+    expect((await ok("POST", `/api/chapters/${first}/audiobook`, { language: "en" })).id).toBe(first);
+    expect(count("translate")).toBe(translated);
+    expect((await call("POST", `/api/chapters/${first}/audiobook`, { language: "fr" })).status).toBe(400);
+    expect((await call("GET", `/api/chapters/${first}/audiobook`, undefined, "mallory")).status).toBe(404);
+    expect((await call("GET", `/api/audiobooks/${id}/status`, undefined, "mallory")).status).toBe(404);
+  });
+
   it("reports the dashboard, quest and analytics", async () => {
     await ok("POST", `/api/chapters/${first}/activity`, { kind: "read", seconds: 120 });
     const d = await ok("GET", "/api/users/me/dashboard");

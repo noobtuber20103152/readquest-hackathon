@@ -56,6 +56,12 @@ export interface SpeechProvider {
   generateSpeech(text: string, language: string, style?: SpeechStyle): Promise<Buffer>;
 }
 
+export interface TranslationProvider {
+  /** The most text one request may hold. */
+  readonly maxChars: number;
+  translate(text: string, from: string, to: string): Promise<string>;
+}
+
 export interface EmbeddingProvider {
   generateEmbeddings(texts: string[]): Promise<number[][]>;
 }

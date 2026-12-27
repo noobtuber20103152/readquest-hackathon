@@ -1,60 +1,114 @@
 import { useMutation } from "@tanstack/react-query";
 import { setAudioModeAsync, useAudioPlaylist, useAudioPlaylistStatus, type AudioSource } from "expo-audio";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { clothFor } from "@/components/book-row";
 import { Bar, Button, Icon, IconButton, Notice, Pending, Screen, T } from "@/components/ui";
 import { formatTime, useActivity } from "@/lib/activity";
 import { api } from "@/lib/api";
 import { playable } from "@/lib/band";
-import { queryClient, useAudiobook } from "@/lib/queries";
+import { queryClient, useAudiobook, useAudioLanguages } from "@/lib/queries";
 import { color } from "@/lib/theme";
-import type { Audiobook } from "@/lib/types";
+import type { Audiobook, AudioLanguages } from "@/lib/types";
 import { usePan } from "@/lib/use-pan";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
 export default function Listen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, error, refetch } = useAudiobook(id);
-  const [sources, setSources] = useState<AudioSource[]>();
-  const retry = useMutation({ mutationFn: () => api<Audiobook>("POST", `/chapters/${id}/audiobook`), onSuccess: (d) => queryClient.setQueryData(["audio", id], d) });
+  const { data, error, refetch } = useAudioLanguages(id);
+  const [chosen, setChosen] = useState<string>();
+  const [choosing, setChoosing] = useState(false);
   useEffect(() => {
-    // Links to audio expire, and the saved position moves, so reload both on the next visit.
+    // Links to audio expire, and the saved position moves, so reload everything on the next visit.
     return () => queryClient.removeQueries({ queryKey: ["audio", id] });
   }, [id]);
+  if (!data) return <Screen back><Pending error={error} retry={refetch} /></Screen>;
+  const language = chosen ?? data.last;
+  if (!language) return <Screen back title={data.title}><LanguageList data={data} onChoose={setChosen} /></Screen>;
+  const change = () => {
+    setChosen(language);
+    setChoosing(true);
+    refetch();
+  };
+  const name = data.languages.find((l) => l.code === language)?.name ?? "this language";
+  return (
+    <>
+      <Recording key={language} id={id} language={language} name={name} title={data.title} picker={<Button kind="plain" icon="translate" label={`Language: ${name}`} onPress={change} style={{ marginTop: 24 }} />} />
+      <Modal visible={choosing} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setChoosing(false)}>
+        <Screen edges={["top", "bottom"]} right={<IconButton name="close" label="Close" onPress={() => setChoosing(false)} />}>
+          <LanguageList data={data} selected={language} onChoose={(code) => { setChosen(code); setChoosing(false); }} />
+        </Screen>
+      </Modal>
+    </>
+  );
+}
+
+const STATUS = { none: "", queued: "Recording", generating: "Recording", completed: "Ready", failed: "Didn't finish" } as const;
+function LanguageList({ data, selected, onChoose }: { data: AudioLanguages; selected?: string; onChoose: (code: string) => void }) {
+  return (
+    <View accessibilityRole="radiogroup">
+      <T kind="heading">Choose a language</T>
+      <T style={{ color: color.soft, marginBottom: 12 }}>A new language takes a few minutes to record. After that it opens straight away.</T>
+      {data.languages.map((l) => {
+        const note = [l.code === data.original ? "Book's language" : "", STATUS[l.status]].filter(Boolean).join(", ");
+        const on = l.code === selected;
+        return (
+          <Pressable key={l.code} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={[l.name, note].filter(Boolean).join(", ")} onPress={() => onChoose(l.code)}
+            style={({ pressed }) => [st.language, on && { borderColor: color.ink }, pressed && { opacity: 0.7 }]}>
+            <View style={{ flex: 1 }}>
+              {/* The system font has every script; the app's own fonts don't. */}
+              <Text style={st.native}>{l.nativeName}</Text>
+              {l.nativeName !== l.name ? <T kind="small">{l.name}</T> : null}
+            </View>
+            {note ? <T kind="small">{note}</T> : null}
+            {on ? <Icon name="check" /> : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** One chapter in one language: recording it if needed, then playing it. */
+function Recording({ id, language, name, title, picker }: { id: string; language: string; name: string; title: string; picker: ReactNode }) {
+  const { data, error, refetch } = useAudiobook(id, language);
+  const [sources, setSources] = useState<AudioSource[]>();
+  const retry = useMutation({ mutationFn: () => api<Audiobook>("POST", `/chapters/${id}/audiobook`, { language }), onSuccess: (d) => queryClient.setQueryData(["audio", id, language], d) });
   const segments = data?.generationStatus === "completed" ? data.segments : undefined;
   useEffect(() => {
     if (segments) loadSources(segments).then(setSources).catch(() => setSources([]));
   }, [segments]);
-  if (!data) return <Screen back><Pending error={error} retry={refetch} /></Screen>;
+  if (!data) return <Screen back title={error ? title : undefined}><Pending error={error} retry={refetch} />{error ? picker : null}</Screen>;
   if (data.generationStatus === "failed") {
     return (
       <Screen back title={data.title}>
         <Notice>{data.error?.message ?? "The audio couldn't be made."}</Notice>
         <Button label="Try again" busy={retry.isPending} onPress={() => retry.mutate()} />
+        {picker}
       </Screen>
     );
   }
   if (data.generationStatus !== "completed") {
     return (
       <Screen back title={data.title}>
-        <T kind="heading">Recording this chapter</T>
+        <T kind="heading">Recording this chapter in {name}</T>
         <T style={{ color: color.soft, marginBottom: 18 }}>It only happens once. You can leave and come back when it&apos;s ready.</T>
         <Bar label="Recording" value={data.progress} tint={color.gold} />
         <T kind="small" style={{ marginTop: 6 }}>{data.progress}% done</T>
+        {picker}
       </Screen>
     );
   }
   if (!sources) return <Screen back><Pending error={null} retry={refetch} /></Screen>;
   if (!sources.length) return <Screen back title={data.title}><Notice>The audio couldn&apos;t be loaded. Go back and open it again.</Notice></Screen>;
-  return <Player book={data} sources={sources} />;
+  return <Player book={data} sources={sources} picker={picker} />;
 }
 
 const loadSources = (segments: Audiobook["segments"]) => Promise.all(segments.map(playable));
 
-function Player({ book, sources }: { book: Audiobook; sources: AudioSource[] }) {
+function Player({ book, sources, picker }: { book: Audiobook; sources: AudioSource[]; picker: ReactNode }) {
   const starts = useMemo(() => book.segments.map((_, i) => book.segments.slice(0, i).reduce((n, s) => n + s.duration, 0)), [book.segments]);
   const playlist = useAudioPlaylist({ sources, updateInterval: 500 });
   const status = useAudioPlaylistStatus(playlist);
@@ -63,7 +117,7 @@ function Player({ book, sources }: { book: Audiobook; sources: AudioSource[] }) 
   const [target, setTarget] = useState<number | null>(book.position > 5 && book.position < book.duration - 5 ? book.position : null);
   const position = Math.min(book.duration, (starts[status.currentIndex] ?? 0) + status.currentTime);
   const shown = drag ?? target ?? position;
-  useActivity(book.id, "listen", status.playing);
+  useActivity(book.chapterId, "listen", status.playing);
 
   useEffect(() => {
     setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "doNotMix" }).catch(() => {});
@@ -125,6 +179,7 @@ function Player({ book, sources }: { book: Audiobook; sources: AudioSource[] }) 
           </Pressable>
         ))}
       </View>
+      {picker}
     </Screen>
   );
 }
@@ -154,5 +209,7 @@ const st = StyleSheet.create({
   controls: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 28, marginVertical: 20 },
   play: { width: 80, height: 80, borderRadius: 40, backgroundColor: color.ribbon, alignItems: "center", justifyContent: "center" },
   speed: { flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: color.card, alignItems: "center", justifyContent: "center" },
+  language: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 60, paddingHorizontal: 16, paddingVertical: 8, marginBottom: 8, borderRadius: 14, borderWidth: 2, borderColor: color.line, backgroundColor: color.card },
+  native: { fontSize: 18, lineHeight: 28, fontWeight: "600", color: color.ink },
   thumb: { position: "absolute", width: 22, height: 22, borderRadius: 11, marginLeft: -11, backgroundColor: color.ribbon, borderWidth: 3, borderColor: "#FFFFFF" },
 });

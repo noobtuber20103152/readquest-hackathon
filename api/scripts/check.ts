@@ -98,6 +98,12 @@ async function main() {
     if (!(seconds > 0.3)) throw new Error("The audio could not be read");
   }, "Check SARVAM_API_KEY and that the account has credits.");
 
+  await check("Sarvam translation", async () => {
+    const { translation } = await import("../src/lib/ai/sarvam-translation");
+    const text = await translation().translate("Bees make honey.", "en", "hi");
+    if (!/\p{Script=Devanagari}/u.test(text)) throw new Error(`The Hindi came back as "${text.slice(0, 60)}"`);
+  }, "Listening in another language needs this. Check SARVAM_API_KEY and the account's credits.");
+
   await check("Sarvam listening", async () => {
     // Says a word with one Sarvam model and checks that the other one hears it.
     const { listening, speech } = await import("../src/lib/ai/sarvam-speech");

@@ -1,22 +1,19 @@
 import { env, requireSetting } from "../env";
 import { ProcessingError } from "../errors";
+import { sarvamCode } from "../languages";
 import { post, postJson } from "./fetch";
 import type { ListeningProvider, SpeechProvider, SpeechStyle } from "./types";
-
-// https://docs.sarvam.ai/api-reference-docs/text-to-speech/convert
-const LOCALES: Record<string, string> = {
-  en: "en-IN", hi: "hi-IN", bn: "bn-IN", gu: "gu-IN", kn: "kn-IN", ml: "ml-IN", mr: "mr-IN", or: "od-IN", pa: "pa-IN", ta: "ta-IN", te: "te-IN",
-};
 
 /** Bulbul v3 voices for each kind of performer. Other models have their own voices, so they use the one in the settings. */
 const PERFORMERS = { rapper: "kabir", host: "priya", narrator: "varun" } as const;
 
+// https://docs.sarvam.ai/api-reference-docs/text-to-speech/convert
 class SarvamSpeech implements SpeechProvider {
   readonly name = "sarvam";
   readonly voice = env().SARVAM_TTS_SPEAKER;
   readonly maxChars = 2300; // The API accepts 2,500; number formatting can lengthen the text.
   supports(language: string) {
-    return language in LOCALES;
+    return !!sarvamCode(language);
   }
   async generateSpeech(text: string, language: string, style: SpeechStyle = {}) {
     const model = env().SARVAM_TTS_MODEL;
@@ -26,7 +23,7 @@ class SarvamSpeech implements SpeechProvider {
       { "api-subscription-key": requireSetting("SARVAM_API_KEY") },
       {
         text,
-        language_code: LOCALES[language],
+        language_code: sarvamCode(language),
         model,
         speaker: style.voice && model === "bulbul:v3" ? PERFORMERS[style.voice] : this.voice,
         ...(style.pace && { pace: style.pace }),
