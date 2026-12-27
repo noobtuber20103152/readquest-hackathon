@@ -6,6 +6,12 @@ Upload a book, and every chapter becomes eleven games, an audiobook and a stop o
 
 Concept Rap, Antakshari and Spot the Lie. Sarvam 105B writes them, Bulbul performs them and Saaras listens to spoken answers.
 
+## Adding books
+
+- **Several at once:** choose up to 10 PDF, Word or text files together. Two are made at a time and the rest wait their turn.
+- **Photos of pages:** take or choose up to 20 photos. Sarvam reads them, and scanned PDFs work the same way.
+- **Progress:** the book's screen shows how much of each chapter is ready while its games are being made.
+
 | Folder | What it is |
 |---|---|
 | `api/` | Next.js API: sign-in checks, document processing, AI, game rules, XP, audio |
