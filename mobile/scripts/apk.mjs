@@ -50,3 +50,4 @@ if (!quiet("whoami")) {
 const app = JSON.parse(readFileSync(path.join(root, "app.json"), "utf8"));
 if (!app.expo.extra?.eas?.projectId && !run("init")) stop("The Expo project wasn't created. Run the same command again.");
 if (!run("build", "--platform", "android", "--profile", "preview")) stop("The build didn't finish. Open the build link above to see why.");
+console.log("\nTo offer this build on the website, run: npm run release");

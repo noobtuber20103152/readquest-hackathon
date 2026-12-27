@@ -78,6 +78,13 @@ describe("a reader's journey", () => {
   let doc: string;
   let first: string;
 
+  it("shows the website and a download address", async () => {
+    const page = await fetch(`${stack.base}/`);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("Read a chapter. Then play it.");
+    expect((await fetch(`${stack.base}/download`, { redirect: "manual" })).status).toBe(307);
+  });
+
   it("requires a valid token", async () => {
     expect((await fetch(`${stack.base}/api/users/me/dashboard`)).status).toBe(401);
     const expired = await fetch(`${stack.base}/api/users/me`, { headers: { Authorization: `Bearer ${emulatorToken(uid, -7200)}` } });

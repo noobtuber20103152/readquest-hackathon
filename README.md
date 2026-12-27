@@ -22,7 +22,7 @@ Choose a language on a chapter's screen, and all of that book's games, summaries
 
 | Folder | What it is |
 |---|---|
-| `api/` | Next.js API: sign-in checks, document processing, AI, game rules, XP, audio |
+| `api/` | The website and the Next.js API: sign-in checks, document processing, AI, game rules, XP, audio |
 | `mobile/` | Expo app for iOS and Android. It gets everything from the API and holds no secrets |
 | `firebase/` | Firestore and Storage security rules |
 | `docs/` | [API reference](docs/API.md) and [data model](docs/DATA_MODEL.md) |
@@ -93,6 +93,7 @@ cd mobile && npm run typecheck && npm run lint
 
 - **API**: run `npm run cloud:env` in `api` to collect your settings in `.env.vercel`. In Vercel, import the GitHub repository, set the root directory to `api`, import that file under Environment Variables, and deploy. Then delete the file. Long books are processed in short runs, and each run starts the next. The daily scheduled run picks up anything that was interrupted. A normal Node server works too: run `npm run build && npm start`.
 - **App**: in `mobile`, run `npm run apk -- https://your-api.vercel.app`. It checks the API, saves the address in `eas.json` and builds an installable Android APK with Expo's build service. For the stores, use `npx eas-cli build --profile production`.
+- **Website**: the API's own address shows a page about the app with a download button. After building an APK, run `npm run release` in `mobile`. It points the button at the newest finished build. Commit `api/src/lib/release.json` and push to put it live. The button's address, `/download`, stays the same for every build.
 
 ## How it works
 

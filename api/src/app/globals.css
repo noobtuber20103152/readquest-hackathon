@@ -1,0 +1,23 @@
+/* The same colours as the app, from mobile/src/lib/theme.ts. */
+:root {
+  --page: #edf5f8;
+  --card: #fff;
+  --ink: #1b2a4a;
+  --soft: #52617f;
+  --line: #cfdee6;
+  --ribbon: #d61f4b;
+  --ribbon-dark: #a3123a;
+  --gold: #ffb81c;
+  --sky: #c4e4f1;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.125rem/1.55 var(--body), system-ui, sans-serif; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ribbon); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

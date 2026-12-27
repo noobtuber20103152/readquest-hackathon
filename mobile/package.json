@@ -47,7 +47,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "apk": "node scripts/apk.mjs"
+    "apk": "node scripts/apk.mjs",
+    "release": "node scripts/release.mjs"
   },
   "private": true
 }
