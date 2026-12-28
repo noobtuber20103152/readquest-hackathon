@@ -2,12 +2,17 @@ import Image from "next/image";
 import { renderSVG } from "uqr";
 import { LANGUAGES } from "@/lib/languages";
 import { release } from "@/lib/release";
+import { Copy } from "./_home/copy";
 import s from "./_home/home.module.css";
 import { Shelf } from "./_home/shelf";
+import { Trailer } from "./_home/trailer";
 import icon from "./icon.png";
 
 /** Vercel gives the site's own address while it builds. */
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "sarvamapi.vercel.app";
+
+/** An account with books already in it, shown to everyone on purpose. Nothing private belongs in it. */
+const DEMO = { email: "readquest@demo.com", password: "readquest" };
 
 function Download() {
   if (!release) return <span className={`${s.button} ${s.soon}`}>The Android app is coming soon</span>;
@@ -20,7 +25,7 @@ export default function Home() {
     <>
       <header className={`${s.wrap} ${s.top}`}>
         <a className={s.brand} href="#top" id="top"><Image src={icon} width={40} height={40} alt="" />ReadQuest</a>
-        <nav aria-label="Page"><a href="#how">How it works</a><a href="#install">Install</a></nav>
+        <nav aria-label="Page"><a href="#how">How it works</a><a href="#install">Install</a><a href="#judges">For judges</a></nav>
       </header>
       <main>
         <Shelf>
@@ -28,6 +33,7 @@ export default function Home() {
           <p>Add your own book, and ReadQuest turns every chapter into eleven games made from its pages.</p>
           <div className={s.get}>
             <Download />
+            <Trailer />
             <p className={s.note}>{size}Free with an account.<br />Not on iPhone yet.</p>
           </div>
         </Shelf>
@@ -70,6 +76,17 @@ export default function Home() {
                 <p>Scan this with your phone to download the app.</p>
               </div>
             ) : null}
+          </div>
+        </section>
+
+        <section id="judges" className={`${s.section} ${s.judges}`}>
+          <div className={s.wrap}>
+            <h2>Judging ReadQuest?</h2>
+            <p className={s.lead}>Install the app, choose “I already have an account” and sign in with the demo account.</p>
+            <dl className={s.login}>
+              <div><dt>Email</dt><dd>{DEMO.email}</dd><Copy text={DEMO.email} label="email" /></div>
+              <div><dt>Password</dt><dd>{DEMO.password}</dd><Copy text={DEMO.password} label="password" /></div>
+            </dl>
           </div>
         </section>
       </main>
