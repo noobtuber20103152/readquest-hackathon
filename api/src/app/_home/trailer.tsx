@@ -10,13 +10,14 @@ export function Trailer() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <a className={`${s.button} ${s.plain}`} href={`${VIDEO}/view`} target="_blank" rel="noreferrer" onClick={(e) => {
+      <a className={`${s.button} ${s.watch}`} href={`${VIDEO}/view`} target="_blank" rel="noreferrer" onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
         setOpen(true);
         dialog.current?.showModal();
       }}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72L19 12z" /></svg>Watch the trailer
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72L19 12z" /></svg>
+        <span>Watch the trailer<small>See what we built, and why</small></span>
       </a>
       {/* A click on the dark area around the box lands on the dialog itself. */}
       <dialog ref={dialog} className={s.trailer} aria-labelledby="trailer" onClose={() => setOpen(false)} onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}>

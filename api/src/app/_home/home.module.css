@@ -29,11 +29,13 @@
 .button:hover { background: #c41a43; }
 .button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ribbon-dark); }
 .soon { background: var(--line); color: var(--ink); box-shadow: none; }
-.plain { display: inline-flex; align-items: center; gap: 8px; background: var(--card); color: var(--ink); box-shadow: 0 5px 0 var(--line); }
-.plain:hover { background: #fff; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-.plain:active { box-shadow: 0 1px 0 var(--line); }
-.plain svg { width: 24px; height: 24px; margin: -4px 0 -2px -4px; fill: var(--ribbon); }
-.note { font-size: 1rem; line-height: 1.4; color: var(--soft); }
+/* The trailer explains the whole app, so it is the loudest thing after the headline. */
+.watch { display: inline-flex; align-items: center; gap: 16px; padding: 14px 30px 14px 16px; border-radius: 20px; background: var(--gold); color: var(--ink); font-size: 1.625rem; line-height: 1.1; box-shadow: 0 6px 0 #c98a00; }
+.watch:hover { background: #ffc545; }
+.watch:active { box-shadow: 0 2px 0 #c98a00; }
+.watch svg { flex: none; width: 60px; height: 60px; padding: 13px; border-radius: 50%; background: var(--ribbon); fill: #fff; animation: ring 1.6s 0.8s 3 ease-out; }
+.watch small { display: block; margin-top: 3px; font: 600 1.0625rem/1.3 var(--body); }
+@keyframes ring { from { box-shadow: 0 0 0 0 rgb(214 31 75 / 0.55); } to { box-shadow: 0 0 0 20px rgb(214 31 75 / 0); } }
 
 .books { grid-area: 2 / 2; display: flex; align-items: flex-end; gap: 4px; min-width: 0; margin: 0; padding: 0 48px 0 0; border: 0; }
 .book { position: relative; flex: 1 1 0; min-width: 0; height: calc(236px * var(--tall)); padding: 26px 0 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; border-radius: 3px 8px 0 0; background: var(--cloth); color: var(--on); cursor: pointer; transition: height 0.22s ease-out; animation: stand 0.5s calc(var(--i) * 35ms) backwards cubic-bezier(0.2, 0.9, 0.3, 1.15); }

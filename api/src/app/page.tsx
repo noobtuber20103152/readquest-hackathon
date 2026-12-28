@@ -20,7 +20,6 @@ function Download() {
 }
 
 export default function Home() {
-  const size = release?.size ? `${Math.round(release.size / 1_000_000)} MB. ` : "";
   return (
     <>
       <aside id="judges" className={s.judges} aria-label="Demo account for judges">
@@ -41,9 +40,8 @@ export default function Home() {
           <h1>Read a chapter. Then play it.</h1>
           <p>Add your own book, and ReadQuest turns every chapter into eleven games made from its pages.</p>
           <div className={s.get}>
-            <Download />
             <Trailer />
-            <p className={s.note}>{size}Free with an account.<br />Not on iPhone yet.</p>
+            <Download />
           </div>
         </Shelf>
 
