@@ -15,3 +15,7 @@ export const LANGUAGES = [
 
 /** Sarvam's name for a language. It writes Odia as "od", unlike the usual "or". */
 export const sarvamCode = (language: string) => (LANGUAGES.some((l) => l.code === language) ? `${language === "or" ? "od" : language}-IN` : undefined);
+
+export const isLanguage = (code: string) => LANGUAGES.some((l) => l.code === code);
+/** What to show a book in, when it isn't already in the language the reader prefers. */
+export const preferredFor = (wanted: unknown, original: string) => (typeof wanted === "string" && isLanguage(wanted) && wanted !== original ? wanted : null);

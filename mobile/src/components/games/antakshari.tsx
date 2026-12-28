@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { LEVEL, useBand } from "@/lib/band";
 import { bad, good } from "@/lib/haptics";
+import { t } from "@/lib/i18n";
 import { useMic, type Recording } from "@/lib/mic";
-import { color } from "@/lib/theme";
+import { color, themed } from "@/lib/theme";
 import type { GameProps, Views } from "@/lib/types";
 import { useAnswer } from "@/lib/use-answer";
 import { Button, Field, Notice, T } from "../ui";
@@ -116,8 +117,8 @@ export function Antakshari({ view, finished, play, gameId, sessionId }: GameProp
     return (
       <View style={{ gap: 16 }}>
         <Stage>
-          <T kind="title" style={{ color: "#FFFFFF" }}>{view.results.filter(Boolean).length} of {view.total}</T>
-          <T style={{ color: "#FFFFFF", textAlign: "center" }}>{view.chancesLeft ? "You kept the chain going to the end." : "The chain broke this time."}</T>
+          <T kind="title" style={{ color: "#FFFFFF" }}>{t("{n} of {of}", { n: view.results.filter(Boolean).length, of: view.total })}</T>
+          <T style={{ color: "#FFFFFF", textAlign: "center" }}>{view.chancesLeft ? t("You kept the chain going to the end.") : t("The chain broke this time.")}</T>
         </Stage>
         <Chain words={view.chain} results={view.results} />
       </View>
@@ -138,19 +139,19 @@ export function Antakshari({ view, finished, play, gameId, sessionId }: GameProp
   return (
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <T kind="small">Clue {shown.number} of {shown.total}</T>
+        <T kind="small">{t("Clue {n} of {of}", { n: shown.number, of: shown.total })}</T>
         <Streak count={view.streak} />
         <Chances left={view.chancesLeft} of={3} />
       </View>
       <Chain words={shown.chain} results={shown.results} />
       <Stage>
-        {r.link ? <View style={st.link}><T kind="strong">Chain link: starts with {r.link}</T></View> : null}
+        {r.link ? <View style={st.link}><T kind="strong" style={{ color: color.onGold }}>{t("Chain link: starts with {letter}", { letter: r.link })}</T></View> : null}
         <Lyrics band={band} text={(language === "hinglish" && r.hinglish) || r.clue} live={phase === "voice"} size={22} />
       </Stage>
       <View style={{ minHeight: 8 }}>{phase === "answer" ? <Countdown key={turn} ms={mode === "speak" ? SPEAK_MS : TYPE_MS} /> : null}</View>
-      {r.hint ? <T style={{ textAlign: "center" }}>Hint: {r.hint}.</T> : null}
-      {last ? <Verdict tone={last.correct ? "good" : "bad"} title={last.correct ? `${last.answer}!` : `It was: ${last.answer}`}>{last.heard && mode === "speak" ? `I heard “${last.heard}”.` : null}</Verdict>
-        : retry !== null ? <Verdict tone="wait" title="One more go">{mode === "type" ? "That's not it yet." : retry ? `I heard “${retry}”.` : "I didn't catch that."}</Verdict>
+      {r.hint ? <T style={{ textAlign: "center" }}>{t("Hint")}: {r.hint}</T> : null}
+      {last ? <Verdict tone={last.correct ? "good" : "bad"} title={last.correct ? `${last.answer}!` : t("It was: {word}", { word: last.answer })}>{last.heard && mode === "speak" ? t("I heard “{words}”.", { words: last.heard }) : null}</Verdict>
+        : retry !== null ? <Verdict tone="wait" title="One more go">{mode === "type" ? t("That's not it yet.") : retry ? t("I heard “{words}”.", { words: retry }) : t("I didn't catch that.")}</Verdict>
         : phase === "checking" ? <Verdict tone="wait" title="Checking" /> : null}
       {listening ? <MicButton level={mic.level} onPress={mic.done} /> : null}
       {mode === "type" && !last ? (
@@ -172,12 +173,12 @@ export function Antakshari({ view, finished, play, gameId, sessionId }: GameProp
 function Chain({ words, results }: { words: string[]; results: boolean[] }) {
   if (!words.length) return null;
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }} accessible accessibilityLabel={`Chain so far: ${words.join(", ")}`}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }} accessible accessibilityLabel={`${t("Chain so far")}: ${words.join(", ")}`}>
       {words.map((w, i) => <View key={i} style={[st.word, { backgroundColor: results[i] ? color.leafPale : color.ribbonPale }]}><T kind="strong" style={{ fontSize: 14, lineHeight: 20 }} numberOfLines={1}>{w}</T></View>)}
     </View>
   );
 }
-const st = StyleSheet.create({
+const st = themed(() => ({
   link: { backgroundColor: color.gold, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 2 },
   word: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3, maxWidth: "100%" },
-});
+}));

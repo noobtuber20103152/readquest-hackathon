@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform } from "react-native";
 import { authMessage, googleAvailable, useAuth } from "@/lib/auth";
+import { t } from "@/lib/i18n";
 import { Button, Notice, Screen, T } from "./ui";
 
 export function AuthForm({ title, intro, submit, canSubmit, onSubmit, children, footer, google = true }: {
@@ -24,7 +25,7 @@ export function AuthForm({ title, intro, submit, canSubmit, onSubmit, children, 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Screen title={title} back>
-        {intro ? <T style={{ marginBottom: 20 }}>{intro}</T> : null}
+        {intro ? <T style={{ marginBottom: 20 }}>{t(intro)}</T> : null}
         {notice ? <Notice good={notice.good}>{notice.text}</Notice> : null}
         {children}
         <Button label={submit} busy={busy === "form"} disabled={!canSubmit || !!busy} onPress={() => run("form", onSubmit)} style={{ marginTop: 8 }} />

@@ -251,9 +251,10 @@ describe("a reader's journey", () => {
         const { next } = await ok("GET", `/api/chapters/${chapter}/games/next`);
         const { sessionId, result } = await win(next.id, next.type);
         expect(result).toMatchObject({ won: true, replay: false });
-        expect(result.xpEarned).toBe(45 + (BONUS[next.type as GameType] ?? 0) + (i === GAME_TYPES.length - 1 ? 100 + (chapter === first ? 0 : 250) : 0));
+        expect(result.xpEarned).toBe(45 + (BONUS[next.type as GameType] ?? 0) + (i === 4 ? 100 + (chapter === first ? 0 : 250) : 0));
         expect(await ok("POST", `/api/games/${next.id}/complete`, { sessionId })).toEqual(result); // Duplicate request.
-        final = result;
+        if (result.chapterCompleted) final = result;
+        expect(result.chapterCompleted).toBe(i === 4); // Five wins finish a chapter. The rest are for stars.
       }
       expect(final.chapterCompleted).toBe(true);
       expect(final.unlockedChapterId).toBe(chapter === first ? first.replace("c001", "c002") : null);
@@ -344,9 +345,9 @@ describe("a reader's journey", () => {
   it("deletes a document and everything made from it", async () => {
     await ok("DELETE", `/api/documents/${doc}`);
     expect((await call("GET", `/api/documents/${doc}`)).status).toBe(404);
-    expect(stack.services.vectors.size).toBe(0);
-    expect((await db().collection(`users/${uid}/chapterProgress`).get()).size).toBe(0);
-    expect((await ok("GET", "/api/users/me/dashboard")).continueReading).toEqual([]);
+    expect([...stack.services.vectors.values()].filter((v) => v.metadata.documentId === doc)).toEqual([]);
+    expect((await db().collection(`users/${uid}/chapterProgress`).where("documentId", "==", doc).get()).size).toBe(0);
+    expect((await ok("GET", "/api/users/me/dashboard")).continueReading.map((d: Json) => d.sample)).toEqual([true]); // Only the sample book is left.
   });
 
   it("limits uploads per day", async () => {

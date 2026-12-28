@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState, type ComponentType } from "react";
-import { Alert, BackHandler, Platform, ScrollView, View } from "react-native";
+import { Alert, BackHandler, Platform, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Antakshari } from "@/components/games/antakshari";
 import { Connections } from "@/components/games/connections";
 import { Crossword } from "@/components/games/crossword";
 import { Hangman } from "@/components/games/hangman";
+import { HOW_TO, HowTo } from "@/components/games/how-to";
 import { Memory } from "@/components/games/memory";
 import { Millionaire } from "@/components/games/millionaire";
 import { OrderIt } from "@/components/games/order";
@@ -14,9 +15,10 @@ import { Results } from "@/components/games/results";
 import { SpotTheLie } from "@/components/games/spotlie";
 import { WordSearch } from "@/components/games/wordsearch";
 import { Wordle } from "@/components/games/wordle";
-import { Button, IconButton, Notice, Pending, Screen, T } from "@/components/ui";
+import { Button, Icon, IconButton, Notice, Pending, Screen, T } from "@/components/ui";
 import { formatTime } from "@/lib/activity";
 import { ApiFailure } from "@/lib/api";
+import { t } from "@/lib/i18n";
 import { color, GAMES } from "@/lib/theme";
 import type { GameProps, GameType } from "@/lib/types";
 import { useGame } from "@/lib/use-game";
@@ -33,6 +35,7 @@ export default function Play() {
 function Game({ id }: { id: string }) {
   const { session, outcome, loadError, notice, busy, start, play, complete } = useGame(id);
   const [scrollable, setScrollable] = useState(true);
+  const [explaining, setExplaining] = useState(false);
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => { leave(); return true; });
@@ -51,8 +54,8 @@ function Game({ id }: { id: string }) {
   const giveUp = () => {
     const quit = () => { play({ type: "giveUp" }); };
     if (Platform.OS === "web") {
-      if (window.confirm("Give up this game? You'll see the answers and can play a new one.")) quit();
-    } else Alert.alert("Give up this game?", "You'll see the answers and can play a new one.", [{ text: "Keep playing", style: "cancel" }, { text: "Give up", style: "destructive", onPress: quit }]);
+      if (window.confirm(`${t("Give up this game?")} ${t("You'll see the answers and can play a new one.")}`)) quit();
+    } else Alert.alert(t("Give up this game?"), t("You'll see the answers and can play a new one."), [{ text: t("Keep playing"), style: "cancel" }, { text: t("Give up"), style: "destructive", onPress: quit }]);
   };
   // `gameType` and `view` come from the same server response, so the board always matches its view.
   const Board = BOARDS[session.gameType] as ComponentType<GameProps<GameType>>;
@@ -62,13 +65,20 @@ function Game({ id }: { id: string }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: color.page }}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6 }}>
         <IconButton name="close" label="Save and leave" onPress={leave} />
-        <View style={{ flex: 1, alignItems: "center" }}><T kind="heading">{look.name}</T></View>
-        {session.finished ? <View style={{ width: 48 }} /> : <IconButton name="flag-outline" label="Give up" disabled={busy} onPress={giveUp} />}
+        <View style={{ flex: 1 }}><T kind="heading" numberOfLines={1} adjustsFontSizeToFit>{look.name}</T></View>
+        {HOW_TO[session.gameType] && !session.finished ? <IconButton name="help-circle-outline" label="How to win" onPress={() => setExplaining((e) => !e)} /> : null}
+        {session.finished ? null : (
+          <Pressable accessibilityRole="button" onPress={giveUp} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 48, paddingHorizontal: 10 }, pressed && { opacity: 0.5 }]}>
+            <Icon name="flag-outline" size={22} tint={color.soft} />
+            <T kind="strong" maxFontSizeMultiplier={1.2} style={{ color: color.soft, fontSize: 15 }}>{t("Give up")}</T>
+          </Pressable>
+        )}
       </View>
       <View style={{ height: 5, backgroundColor: look.cloth }} />
       <ScrollView scrollEnabled={scrollable} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: 16, width: "100%", maxWidth: 560, alignSelf: "center" }}
         onTouchStart={drags ? () => setScrollable(true) : undefined}>
         {session.gameType === "memory" || session.gameType === "wordsearch" || session.gameType === "crossword" ? <Clock since={session.startedAt} stopped={session.finished} /> : null}
+        {session.finished ? null : <HowTo game={session.gameType} open={explaining} onClose={() => setExplaining(false)} />}
         {notice ? <Notice>{notice}</Notice> : null}
         <Board key={session.sessionId} gameId={session.gameId} sessionId={session.sessionId} view={session.view} finished={session.finished} busy={busy} play={play} />
       </ScrollView>
@@ -80,8 +90,8 @@ function Clock({ since, stopped }: { since: string; stopped: boolean }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (stopped) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, [stopped]);
   return <T kind="small" style={{ textAlign: "center", marginBottom: 6 }}>{formatTime((now - Date.parse(since)) / 1000)}</T>;
 }

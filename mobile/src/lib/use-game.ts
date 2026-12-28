@@ -10,7 +10,8 @@ export function useGame(gameId: string) {
   const [loadError, setLoadError] = useState<unknown>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const locked = useRef(false);
+  const pending = useRef(0);
+  const line = useRef<Promise<unknown>>(Promise.resolve());
   const live = useRef<Session | null>(null);
 
   const start = useCallback(async (restart = false) => {
@@ -36,11 +37,10 @@ export function useGame(gameId: string) {
     return () => clearTimeout(t);
   }, [notice]);
 
-  const play = useCallback<GameProps<GameType>["play"]>(async (move) => {
+  const send = useCallback(async (move: Record<string, unknown>) => {
     const current = live.current;
-    if (!current || locked.current) return null;
-    locked.current = true;
-    setBusy(true);
+    // A move made just before the game ended has nothing left to do.
+    if (!current || current.finished) return null;
     try {
       const next = await api<Session>("POST", `/games/${gameId}/submit`, { sessionId: current.sessionId, move });
       live.current = next;
@@ -58,16 +58,24 @@ export function useGame(gameId: string) {
       }
       setNotice(messageOf(e));
       return null;
-    } finally {
-      locked.current = false;
-      setBusy(false);
     }
   }, [gameId]);
+  /** Moves are sent one after another, in the order they were made, so the player never has to wait to make the next one. */
+  const play = useCallback<GameProps<GameType>["play"]>((move) => {
+    pending.current++;
+    setBusy(true);
+    const sent = line.current.then(() => send(move));
+    line.current = sent;
+    return sent.finally(() => {
+      if (!--pending.current) setBusy(false);
+    });
+  }, [send]);
 
   const complete = useCallback(async () => {
     if (!live.current) return;
     setBusy(true);
     try {
+      await line.current;
       setOutcome(await api<Outcome>("POST", `/games/${gameId}/complete`, { sessionId: live.current.sessionId }));
       refreshProgress();
     } catch (e) {

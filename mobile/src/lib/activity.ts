@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { AppState } from "react-native";
+import { t } from "./i18n";
 import { api } from "./api";
 
 /** Counts seconds while `active` and the app is open, and reports them each minute and on leaving. */
@@ -31,5 +32,5 @@ export function formatTime(total: number) {
 }
 export function formatDuration(seconds: number) {
   const m = Math.round(seconds / 60);
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  return m < 60 ? t("{n} min", { n: m }) : t("{h} h {m} min", { h: Math.floor(m / 60), m: m % 60 });
 }

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { bad, good, tap } from "@/lib/haptics";
+import { t } from "@/lib/i18n";
 import { fit, showWord } from "@/lib/letters";
-import { color, font, GAMES } from "@/lib/theme";
+import { color, font, themed } from "@/lib/theme";
 import type { GameProps, Views } from "@/lib/types";
 import { Button, IconButton, T } from "../ui";
 import { Keyboard } from "./keyboard";
@@ -79,10 +80,10 @@ export function Crossword({ view, busy, finished, play }: GameProps<"crossword">
               if (!active.has(k)) return <View key={k} style={{ width: size, height: size }} />;
               const bg = finished ? color.leafPale : k === cell ? color.gold : wrong.includes(k) ? color.ribbonPale : path.includes(k) ? color.goldPale : color.card;
               return (
-                <Pressable key={k} disabled={finished} onPress={() => press(k)} accessibilityRole="button" accessibilityState={{ selected: k === cell }} accessibilityLabel={`Row ${r + 1}, column ${c + 1}, ${letter || "empty"}${wrong.includes(k) ? ", wrong" : ""}`}
+                <Pressable key={k} disabled={finished} onPress={() => press(k)} accessibilityRole="button" accessibilityState={{ selected: k === cell }} accessibilityLabel={`${t("Row {r}, column {c}", { r: r + 1, c: c + 1 })}, ${letter || t("empty")}${wrong.includes(k) ? `, ${t("wrong")}` : ""}`}
                   style={[st.cell, { width: size - 2, height: size - 2, backgroundColor: bg }, wrong.includes(k) && { borderColor: color.ribbon, borderWidth: 2 }]}>
                   {numbers.has(k) ? <Text allowFontScaling={false} style={[st.number, { fontSize: size * 0.26 }]}>{numbers.get(k)}</Text> : null}
-                  <Text allowFontScaling={false} style={{ fontFamily: font.display, fontSize: size * 0.54 * fit(letter), lineHeight: size * 0.74, marginTop: size * 0.1, color: view.revealed.includes(k) ? GAMES.memory.cloth : color.ink }}>{letter}</Text>
+                  <Text allowFontScaling={false} style={{ fontFamily: font.display, fontSize: size * 0.54 * fit(letter), lineHeight: size * 0.74, marginTop: size * 0.1, color: view.revealed.includes(k) ? color.plum : k === cell && !finished ? color.onGold : color.ink }}>{letter}</Text>
                 </Pressable>
               );
             })}
@@ -94,14 +95,14 @@ export function Crossword({ view, busy, finished, play }: GameProps<"crossword">
           <View style={st.clue}>
             <IconButton name="chevron-left" label="Previous clue" onPress={() => step(-1)} />
             <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
-              <T kind="strong">{entry.number} {entry.dir}, {entry.length} letters{entry.solved ? ", solved" : ""}</T>
+              <T kind="strong">{entry.number} {entry.dir === "across" ? t("Across") : t("Down")}, {t("{n} letters", { n: entry.length })}{entry.solved ? `, ${t("solved")}` : ""}</T>
               <T style={{ lineHeight: 21 }}>{entry.clue}</T>
             </View>
             <IconButton name="chevron-right" label="Next clue" onPress={() => step(1)} />
           </View>
           <View style={{ flexDirection: "row", gap: 6 }}>
-            {([["Check", { type: "check" }], ["Letter", { type: "revealLetter", cell }], ["Word", { type: "revealWord", entry: entryId }]] as const).map(([label, move]) => (
-              <Button key={label} kind="plain" label={label === "Check" ? "Check" : `Show ${label.toLowerCase()}`} disabled={busy} onPress={() => act(move)} style={{ flex: 1, paddingHorizontal: 4, minHeight: 46 }} />
+            {([["Check", { type: "check" }], ["Show letter", { type: "revealLetter", cell }], ["Show word", { type: "revealWord", entry: entryId }]] as const).map(([label, move]) => (
+              <Button key={label} kind="plain" label={label} disabled={busy} onPress={() => act(move)} style={{ flex: 1, paddingHorizontal: 4, minHeight: 46 }} />
             ))}
           </View>
           <Keyboard alphabet={view.alphabet} onLetter={type} onDelete={erase} />
@@ -110,7 +111,7 @@ export function Crossword({ view, busy, finished, play }: GameProps<"crossword">
       <View style={{ marginTop: 20, gap: 4 }}>
         {(["across", "down"] as const).map((dir) => (
           <View key={dir}>
-            <T kind="heading">{dir === "across" ? "Across" : "Down"}</T>
+            <T kind="heading">{dir === "across" ? t("Across") : t("Down")}</T>
             {view.entries.filter((e) => e.dir === dir).map((e) => (
               <Pressable key={e.id} accessibilityRole="button" disabled={finished} onPress={() => choose(e)} style={{ paddingVertical: 8 }}>
                 <T style={[e.id === entryId && !finished && { fontFamily: font.strong }, e.solved && { color: color.leaf }]}>{e.number}. {e.clue} ({e.length})</T>
@@ -122,8 +123,8 @@ export function Crossword({ view, busy, finished, play }: GameProps<"crossword">
     </View>
   );
 }
-const st = StyleSheet.create({
-  cell: { margin: 1, borderRadius: 4, borderWidth: 1, borderColor: "#A9BECB", alignItems: "center", justifyContent: "center" },
+const st = themed(() => ({
+  cell: { margin: 1, borderRadius: 4, borderWidth: 1, borderColor: color.edge, alignItems: "center", justifyContent: "center" },
   number: { position: "absolute", top: 0, left: 3, fontFamily: font.strong, color: color.ink },
   clue: { flexDirection: "row", alignItems: "center", minHeight: 76, marginVertical: 10, backgroundColor: color.goldPale, borderRadius: 12 },
-});
+}));

@@ -3,10 +3,12 @@ import { nextGame } from "../games/queue";
 import { ACHIEVEMENTS, levelStart, nextStreak } from "../games/rewards";
 import type { GameType } from "../games/types";
 import { dayIn, type Caller } from "../http";
-import { chapterRef, documentIdOf, documents, gameIdFor, queueRef, user } from "../paths";
+import { chapterRef, documentIdOf, documents, gameIdFor, progressRef, queueRef, user } from "../paths";
 import { view } from "./library";
 import { asQueue, nextScheduledGame } from "./play";
-import { availableGames, requireUnlocked } from "./progress";
+import { availableGames, requireUnlocked, winsNeeded } from "./progress";
+import { ideasToRevise } from "./revision";
+import { giveSampleBook } from "./sample";
 
 type Data = FirebaseFirestore.DocumentData;
 const daysAgo = (today: string, n: number) => new Date(Date.parse(`${today}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
@@ -16,7 +18,7 @@ export async function profile(caller: Caller) {
   const today = dayIn(caller.timezone);
   const s = me.stats ?? {};
   return {
-    uid: caller.uid, displayName: me.displayName, email: me.email, photoURL: me.photoURL, totalXP: me.totalXP, level: me.currentLevel,
+    uid: caller.uid, displayName: me.displayName, email: me.email, photoURL: me.photoURL, language: (me.language ?? null) as string | null, totalXP: me.totalXP, level: me.currentLevel,
     levelStart: levelStart(me.currentLevel), nextLevelAt: levelStart(me.currentLevel + 1),
     // A streak still counts today until the day is over.
     streak: me.lastActiveDay && me.lastActiveDay >= daysAgo(today, 1) ? me.readingStreak : 0, activeToday: me.lastActiveDay === today, longestStreak: me.longestStreak ?? 0,
@@ -35,16 +37,24 @@ async function achievements(uid: string) {
 
 export async function dashboard(caller: Caller) {
   const { uid } = caller;
-  const [me, recent, badges] = await Promise.all([profile(caller), documents(uid).orderBy("lastOpenedAt", "desc").limit(8).get(), achievements(uid)]);
+  await giveSampleBook(uid);
+  const [me, recent, badges, ideas] = await Promise.all([profile(caller), documents(uid).orderBy("lastOpenedAt", "desc").limit(8).get(), achievements(uid), ideasToRevise(uid)]);
   const library = recent.docs.map((d) => view(d.id, d.data())).filter((d) => d.processingStatus !== "awaiting_upload");
-  const current = library.find((d) => d.processingStatus === "completed" && d.completionPercentage < 100) ?? library.find((d) => d.processingStatus === "completed");
+  // A book can be opened as soon as its first chapter is ready.
+  const current = library.find((d) => d.currentChapterId && d.completionPercentage < 100) ?? library.find((d) => d.currentChapterId);
   let adventure = null;
   if (current?.currentChapterId) {
-    const c = (await chapterRef(uid, current.currentChapterId).get()).data();
-    if (c) adventure = { documentId: current.id, documentTitle: current.title, chapterId: current.currentChapterId, chapterTitle: c.title, chapterNumber: c.chapterNumber, next: (await nextScheduledGame(uid, current.currentChapterId)).next };
+    const [c, p] = (await Promise.all([chapterRef(uid, current.currentChapterId).get(), progressRef(uid, current.currentChapterId).get()])).map((d) => d.data());
+    if (c && p) {
+      adventure = {
+        documentId: current.id, documentTitle: current.title, chapterId: current.currentChapterId, chapterTitle: c.title, chapterNumber: c.chapterNumber, next: (await nextScheduledGame(uid, current.currentChapterId)).next,
+        wins: p.completedGameTypes.length as number, gamesNeeded: winsNeeded(availableGames(c).length), finished: p.chapterStatus === "completed", started: !!p.readAt || p.completedGameTypes.length > 0, sample: current.sample,
+      };
+    }
   }
   return {
     profile: me, continueReading: library.slice(0, 5), adventure, dailyQuest: await dailyQuest(caller),
+    revision: { count: ideas.length, ideas: ideas.slice(0, 3).map((i) => i.name) },
     recentAchievements: badges.filter((a) => a.unlockedAt).sort((a, b) => b.unlockedAt!.toMillis() - a.unlockedAt!.toMillis()).slice(0, 3),
   };
 }
@@ -81,7 +91,7 @@ export async function dailyQuest(caller: Caller) {
   }
   for (const d of (await documents(uid).orderBy("lastOpenedAt", "desc").limit(6).get()).docs) {
     const doc = d.data();
-    if (doc.processingStatus !== "completed" || !doc.currentChapterId || tasks.length >= 3) continue;
+    if (!doc.currentChapterId || tasks.length >= 3) continue;
     await nextScheduledGame(uid, doc.currentChapterId);
     const [chapter, queue] = await Promise.all([chapterRef(uid, doc.currentChapterId).get(), queueRef(uid, doc.currentChapterId).get()]);
     const q = asQueue(queue.data()!);

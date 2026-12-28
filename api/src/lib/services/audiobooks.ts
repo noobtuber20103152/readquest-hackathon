@@ -4,12 +4,12 @@ import { env } from "../env";
 import { ApiError, notFound } from "../errors";
 import { spendDailyQuota, type Caller } from "../http";
 import { LANGUAGES } from "../languages";
-import { audiobookIdFor, audiobookRef, chapterIdWithin, chapterRef, documentIdOf, user } from "../paths";
+import { audiobookIdFor, audiobookRef, chapterIdWithin, chapterRef, documentIdOf, documentRef, user } from "../paths";
 import { files, readJson, storage } from "../storage";
 import { enqueue, resumeIfStalled, type JobContext } from "./jobs";
 import type { StoredChapter } from "./pipeline";
 import { requireUnlocked } from "./progress";
-import { translateText } from "./reading";
+import { paragraphsOf, savedParagraphs, translateText } from "./reading";
 
 interface Segment {
   index: number;
@@ -22,7 +22,10 @@ const storedChapter = (uid: string, chapterId: string) => readJson<StoredChapter
 /** The languages a chapter can be heard in, the book's own first, and the one heard last. */
 export async function audiobookLanguages(uid: string, chapterId: string) {
   const { chapter } = await requireUnlocked(uid, chapterId);
-  const [{ language: original }, made] = await Promise.all([storedChapter(uid, chapterId), user(uid).collection("audiobooks").where("chapterId", "==", chapterId).get()]);
+  const [{ language: original }, made, doc] = await Promise.all([
+    storedChapter(uid, chapterId), user(uid).collection("audiobooks").where("chapterId", "==", chapterId).get(), documentRef(uid, documentIdOf(chapterId)).get(),
+  ]);
+  const chosen = doc.data()?.readLanguage as string | null | undefined;
   const books = made.docs.map((d) => d.data());
   const usedAt = (b: FirebaseFirestore.DocumentData) => (b.playedAt ?? b.createdAt).toMillis() as number;
   const latest = books.filter((b) => b.generationStatus !== "failed").sort((a, b) => usedAt(b) - usedAt(a))[0];
@@ -30,6 +33,8 @@ export async function audiobookLanguages(uid: string, chapterId: string) {
     title: chapter.title as string,
     original,
     last: (latest?.language ?? null) as string | null,
+    // What to offer first: the language the reader chose for the whole book.
+    preferred: chosen && speech().supports(chosen) ? chosen : ((latest?.language ?? original) as string),
     languages: LANGUAGES.filter((l) => speech().supports(l.code))
       .map((l) => ({ ...l, status: (books.find((b) => b.language === l.code)?.generationStatus ?? "none") as string }))
       .sort((a, b) => Number(b.code === original) - Number(a.code === original)),
@@ -121,33 +126,66 @@ export async function savePosition(uid: string, id: string, position: number) {
   return { ok: true };
 }
 
+/** The words of a recording, and roughly when each paragraph is spoken. Speech keeps a steady pace, so letters stand in for time. */
+export async function audiobookScript(uid: string, id: string) {
+  const book = (await audiobookRef(uid, id).get()).data();
+  if (!book) throw notFound("That audiobook");
+  const chapterId = chapterIdWithin(id);
+  const chapter = await storedChapter(uid, chapterId);
+  const text = book.language === chapter.language ? chapter.text : (await savedParagraphs(uid, chapterId, book.language)).join("\n\n");
+  const parts = speechParts(text, speech().maxChars);
+  let elapsed = 0;
+  const starts: { paragraph: number; at: number }[] = [];
+  for (const s of (book.segments as Segment[]) ?? []) {
+    const part = parts[s.index];
+    for (const m of part?.marks ?? []) {
+      if (starts.at(-1)?.paragraph !== m.paragraph) starts.push({ paragraph: m.paragraph, at: Math.round((elapsed + (m.at / part.text.length) * s.duration) * 10) / 10 });
+    }
+    elapsed += s.duration;
+  }
+  return { paragraphs: paragraphsOf(text), starts };
+}
+
+interface SpeechPart {
+  text: string;
+  /** Where each paragraph begins in the text. */
+  marks: { paragraph: number; at: number }[];
+}
 /** Splits at sentence ends and cleans text that reads badly aloud. */
-export function splitForSpeech(text: string, maxChars: number): string[] {
-  const clean = text
-    .replace(/\n{2,}/g, "¶").replace(/\n/g, " ")
+export const splitForSpeech = (text: string, maxChars: number) => speechParts(text, maxChars).map((p) => p.text);
+export function speechParts(text: string, maxChars: number): SpeechPart[] {
+  const cleaned = (paragraph: string) => paragraph
     .replace(/https?:\/\/\S+/g, "").replace(/\[\d+(?:[,–-]\s?\d+)*\]/g, "")
     // Sarvam reads long numbers correctly only with separators. Years stay as they are.
     .replace(/(?<![\d.,])\d{5,}(?![\d.,]*\d)/g, (n) => Number(n).toLocaleString("en-IN"))
     .replace(/ {2,}/g, " ");
-  const sentences = clean.split(/(?<=[.!?।]["”’)]?) +|¶/).map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]/u.test(s));
-  const parts: string[] = [];
+  const sentences = paragraphsOf(text).flatMap((p, paragraph) =>
+    cleaned(p).split(/(?<=[.!?।]["”’)]?) +/).map((s) => ({ paragraph, sentence: s.trim() })).filter((s) => /[\p{L}\p{N}]/u.test(s.sentence)));
+  const parts: SpeechPart[] = [];
   let current = "";
+  let marks: SpeechPart["marks"] = [];
   const push = () => {
-    if (current) parts.push(current);
+    if (current) parts.push({ text: current, marks });
     current = "";
+    marks = [];
   };
-  for (const sentence of sentences) {
+  const mark = (paragraph: number, at: number) => {
+    if (marks.at(-1)?.paragraph !== paragraph) marks.push({ paragraph, at });
+  };
+  for (const { paragraph, sentence } of sentences) {
     for (let rest = sentence; rest; ) {
       if (rest.length > maxChars) {
         push();
         const cut = rest.lastIndexOf(" ", maxChars);
         const at = cut > 0 ? cut : maxChars;
-        parts.push(rest.slice(0, at));
+        parts.push({ text: rest.slice(0, at), marks: [{ paragraph, at: 0 }] });
         rest = rest.slice(at).trim();
         continue;
       }
       if (current.length + rest.length + 1 > maxChars) push();
-      current += (current ? " " : "") + rest;
+      current += current ? " " : "";
+      mark(paragraph, current.length);
+      current += rest;
       rest = "";
     }
   }

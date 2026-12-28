@@ -112,3 +112,19 @@ save("drop", drop(), 0.8)
 save("right", seq(76, 81, 88), 0.7)
 save("wrong", seq(57, 52, gap=0.14, s=0.4, decay=7), 0.7)
 save("buzz", buzzer(), 0.6)
+
+
+def fanfare(*steps, s=1.1):
+    """Chords one after another: (start in seconds, notes)."""
+    end = max(at for at, _ in steps) + s
+    out = np.zeros(int(end * RATE) + RATE // 10)
+    for at, notes in steps:
+        for n in notes:
+            p = pluck(n, s, 3.2)
+            i = int(at * RATE)
+            out[i:i + len(p)] += p / len(notes) ** 0.5
+    return out
+save("win", fanfare((0, (72, 76)), (0.12, (76, 79)), (0.24, (79, 84)), s=0.8), 0.6)
+save("open", fanfare((0, (60, 67)), (0.16, (64, 72)), (0.32, (67, 76)), (0.5, (72, 79, 84))), 0.65)
+save("level", fanfare((0, (67,)), (0.1, (72,)), (0.2, (76,)), (0.3, (79,)), (0.46, (72, 76, 79, 84))), 0.65)
+save("perfect", fanfare((0, (72, 79)), (0.14, (74, 81)), (0.28, (76, 83)), (0.42, (79, 86)), (0.62, (76, 79, 84, 91)), s=1.4), 0.65)

@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Animated, StyleSheet, View } from "react-native";
+import { Animated, View } from "react-native";
 import { bad, good, tap } from "@/lib/haptics";
-import { color } from "@/lib/theme";
+import { t } from "@/lib/i18n";
+import { color, themed } from "@/lib/theme";
 import type { GameProps } from "@/lib/types";
 import { usePan } from "@/lib/use-pan";
 import { Button, Icon, IconButton, T } from "../ui";
@@ -41,13 +42,13 @@ export function OrderIt({ view, busy, finished, play }: GameProps<"order">) {
   return (
     <View>
       <T kind="heading">{view.title}</T>
-      <T style={{ color: color.soft, marginBottom: 14 }}>Drag the cards by their handles, or use the arrows. The first one goes on top.</T>
+      <T style={{ color: color.soft, marginBottom: 14 }}>{t("Drag the cards by their handles, or use the arrows. The first one goes on top.")}</T>
       <View style={{ height: order.length * ROW }}>
         {order.map((id, i) => <Row key={id} index={i} count={order.length} text={text.get(id)!} right={right?.[i]} disabled={busy || finished} onMove={move} />)}
       </View>
-      {right ? <T kind="strong" accessibilityLiveRegion="polite" style={{ textAlign: "center", marginVertical: 8 }}>{right.filter(Boolean).length} of {right.length} in the right place</T> : null}
+      {right ? <T kind="strong" accessibilityLiveRegion="polite" style={{ textAlign: "center", marginVertical: 8 }}>{t("{n} of {of} in the right place", { n: right.filter(Boolean).length, of: right.length })}</T> : null}
       <Button label="Check order" busy={busy} disabled={!!right} onPress={submit} style={{ marginTop: 10 }} />
-      <T kind="small" style={{ textAlign: "center", marginTop: 8 }}>{view.maxTries - view.tries} of {view.maxTries} tries left</T>
+      <T kind="small" style={{ textAlign: "center", marginTop: 8 }}>{t("{n} of {of} tries left", { n: view.maxTries - view.tries, of: view.maxTries })}</T>
     </View>
   );
 }
@@ -72,14 +73,14 @@ function Row({ index, count, text, right, disabled, onMove }: { index: number; c
         <View {...pan} style={st.handle} accessible={false}><Icon name="drag" size={28} tint={color.soft} /></View>
         <T maxFontSizeMultiplier={1.15} numberOfLines={3} style={{ flex: 1, fontSize: text.length > 70 ? 14 : 16, lineHeight: text.length > 70 ? 19 : 21 }}>{text}</T>
         <View style={{ marginRight: -8 }}>
-          <View style={{ height: 36, justifyContent: "center" }}><IconButton name="chevron-up" label={`Move up: ${text}`} disabled={disabled || index === 0} onPress={() => onMove(index, index - 1)} /></View>
-          <View style={{ height: 36, justifyContent: "center" }}><IconButton name="chevron-down" label={`Move down: ${text}`} disabled={disabled || index === count - 1} onPress={() => onMove(index, index + 1)} /></View>
+          <View style={{ height: 36, justifyContent: "center" }}><IconButton name="chevron-up" label={`${t("Move up")}: ${text}`} disabled={disabled || index === 0} onPress={() => onMove(index, index - 1)} /></View>
+          <View style={{ height: 36, justifyContent: "center" }}><IconButton name="chevron-down" label={`${t("Move down")}: ${text}`} disabled={disabled || index === count - 1} onPress={() => onMove(index, index + 1)} /></View>
         </View>
       </View>
     </Animated.View>
   );
 }
-const st = StyleSheet.create({
+const st = themed(() => ({
   card: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 60, borderWidth: 2, borderColor: color.line, borderRadius: 12, backgroundColor: color.card, paddingHorizontal: 12 },
   handle: { width: 48, alignSelf: "stretch", marginLeft: -12, alignItems: "center", justifyContent: "center" },
-});
+}));

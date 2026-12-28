@@ -3,7 +3,8 @@ import * as DocumentPicker from "expo-document-picker";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { ApiFailure, messageOf, uploadDocument } from "@/lib/api";
+import { api, ApiFailure, messageOf, uploadDocument } from "@/lib/api";
+import { t, tn } from "@/lib/i18n";
 import { queryClient } from "@/lib/queries";
 import { Button, Notice } from "./ui";
 
@@ -18,7 +19,7 @@ export function UploadButton({ kind }: { kind?: "primary" | "plain" }) {
       const added: string[] = [];
       const problems: string[] = [];
       const files = picked.assets ?? [];
-      if (files.length > MAX_BOOKS) throw new ApiFailure("too_many", `Choose up to ${MAX_BOOKS} books at a time.`);
+      if (files.length > MAX_BOOKS) throw new ApiFailure("too_many", t("Choose up to {n} books at a time.", { n: MAX_BOOKS }));
       // One after another, so a slow connection isn't shared between them. One bad file doesn't stop the rest.
       for (const [i, file] of files.entries()) {
         setStep({ book: i + 1, of: files.length });
@@ -44,14 +45,32 @@ export function UploadButton({ kind }: { kind?: "primary" | "plain" }) {
     onSettled: () => setStep(null),
   });
   const { added = [], problems = [] } = upload.data ?? {};
-  const label = !upload.isPending ? "Add books" : step && step.of > 1 ? `Adding book ${step.book} of ${step.of}` : "Adding your book";
+  const label = !upload.isPending ? "Add books" : step && step.of > 1 ? t("Adding book {n} of {of}", { n: step.book, of: step.of }) : "Adding your book";
   return (
     <View style={{ alignSelf: "stretch" }}>
       {upload.error ? <Notice>{messageOf(upload.error)}</Notice> : null}
-      {!upload.isPending && problems.length && added.length ? <Notice good>{`${added.length} ${added.length === 1 ? "book was" : "books were"} added to your library.`}</Notice> : null}
+      {!upload.isPending && problems.length && added.length ? <Notice good>{tn(added.length, "1 book was added to your library.", "{n} books were added to your library.")}</Notice> : null}
       {!upload.isPending ? problems.map((p) => <Notice key={p}>{p}</Notice>) : null}
       <Button kind={kind} icon="plus" label={label} busy={upload.isPending} onPress={() => upload.mutate()} />
       <Button kind="plain" icon="camera" label="Use photos of pages" disabled={upload.isPending} onPress={() => router.push("/photos")} style={{ marginTop: 10 }} />
     </View>
+  );
+}
+
+/** For readers who joined before the sample book existed, or removed it. */
+export function SampleButton() {
+  const add = useMutation({
+    mutationFn: () => api<{ documentId: string }>("POST", "/documents/sample"),
+    onSuccess({ documentId }) {
+      queryClient.invalidateQueries({ queryKey: ["library"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      router.push({ pathname: "/document/[id]", params: { id: documentId } });
+    },
+  });
+  return (
+    <>
+      {add.error ? <Notice>{messageOf(add.error)}</Notice> : null}
+      <Button kind="quiet" icon="book-open-page-variant" label="Try a sample book" busy={add.isPending} onPress={() => add.mutate()} style={{ marginTop: 6 }} />
+    </>
   );
 }

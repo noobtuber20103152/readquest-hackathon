@@ -54,6 +54,8 @@ async function authenticate(req: NextRequest): Promise<Caller> {
         totalXP: 0,
         currentLevel: 1,
         readingStreak: 0,
+        language: null,
+        sampleBook: "wanted",
         lastActiveDay: null,
         stats: {},
         createdAt: now,

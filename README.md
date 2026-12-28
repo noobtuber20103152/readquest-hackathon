@@ -2,6 +2,12 @@
 
 Upload a book, and every chapter becomes eleven games, an audiobook and a stop on an adventure map.
 
+## Getting started in the app
+
+A new reader chooses a language once, and the app's buttons, books, audio and games all use it. Every new account starts with a short sample book, so there is something to read and play before the first upload. A book opens as soon as its first chapter is ready.
+
+Read a chapter, then win five of its games to open the next one. The other games are optional and earn stars. If a chapter has fewer than five games, winning all of them is enough.
+
 ## Voice games
 
 Concept Rap, Antakshari and Spot the Lie. Sarvam 105B writes them, Bulbul performs them and Saaras listens to spoken answers.
@@ -10,9 +16,18 @@ Concept Rap, Antakshari and Spot the Lie. Sarvam 105B writes them, Bulbul perfor
 
 Read or hear any chapter in English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu, whatever language the book is in. Sarvam Translate writes the translation and Bulbul reads it aloud. Reading starts as soon as the first paragraphs are ready.
 
+- Read opens where you stopped, and shows how much of the chapter is read.
+- Listen marks the paragraph being spoken. Tap a paragraph to hear it from there.
+- A search result opens the exact paragraph. So does a question you got wrong.
+- Dark mode follows the phone, or you can choose it in Settings.
+
+## Revising
+
+Home offers "Revise in 2 minutes" when there are ideas you have got wrong more often than right. It asks about those and costs no AI calls.
+
 ## Playing in your language
 
-Choose a language on a chapter's screen, and all of that book's games, summaries and key ideas change to it. The same 11 languages work here. Word games use whole Indian letters, such as ক্ষ, with their own keys. A game won in any language counts toward the chapter.
+Choose a language on a chapter's screen, and all of that book's text, audio, games, summaries and key ideas change to it. The same 11 languages work here. Word games use whole Indian letters, such as ক্ষ, with their own keys. A game won in any language counts toward the chapter.
 
 ## Adding books
 
@@ -82,6 +97,13 @@ Scan the code with a phone on the same Wi-Fi. The app finds the API on your comp
 2. Fill in the Google lines in `mobile/.env`, and add the `@react-native-google-signin/google-signin` plugin to `mobile/app.json` with `iosUrlScheme` set to `REVERSED_CLIENT_ID` from the plist.
 3. Run `npx expo run:ios` or `npx expo run:android`.
 
+**Notifications** also need a new build, because Expo Go on Android can't receive them. The daily reminder is set on the phone and needs no setup. For "your book is ready":
+1. In Firebase, add an Android app with the ID `com.readquest.app`, download `google-services.json` and put it in `mobile/`. The build picks it up by itself. It holds no secrets.
+2. In Firebase, under Project settings, Service accounts, generate a private key. Run `npx eas-cli credentials` in `mobile`, choose Android, then Google Service Account, and upload it for Push Notifications (FCM V1). Keep this file out of Git.
+3. Build a new APK.
+
+Without these steps the app works the same, just without that message. Push messages on an iPhone need a paid Apple developer account.
+
 ## Check it
 
 ```bash
@@ -115,10 +137,10 @@ Chapters processed before these games existed show an "Add them" button.
 
 ### Choices the PRD left open
 
-- A game has to be **won** to count toward the chapter. After a loss, the next try is a new puzzle.
+- A game has to be **won** to count toward the chapter. Five different wins finish it. Change `WINS_TO_FINISH` in `api/src/lib/services/progress.ts` for another number. After a loss, the next try is a new puzzle.
 - Millionaire allows two wrong answers and ends on the third. Change `MAX_WRONG` in `api/src/lib/games/engines.ts` for sudden death.
 - When a chapter has no real sequence, Order It asks for the order in which the chapter presents its ideas, and nothing is invented.
-- If a chapter can't support a game, that game is marked unavailable and isn't needed to finish the chapter.
+- If a chapter can't support a game, that game is marked unavailable. A chapter with fewer than five games needs a win in each.
 
 ### Not included yet
 

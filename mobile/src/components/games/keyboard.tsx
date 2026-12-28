@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
+import { t } from "@/lib/i18n";
 import { fit, type Alphabet } from "@/lib/letters";
-import { color, font } from "@/lib/theme";
+import { color, font, themed } from "@/lib/theme";
 import type { Mark } from "@/lib/types";
 import { Icon } from "../ui";
 
@@ -14,13 +15,13 @@ function rowsOf(alphabet: Alphabet) {
   const rows = Math.ceil(keys.length / PER_ROW);
   return Array.from({ length: rows }, (_, i) => keys.slice(Math.round((i * keys.length) / rows), Math.round(((i + 1) * keys.length) / rows)).join(""));
 }
-export const MARKS: Record<Mark, { back: string; text: string; word: string }> = {
-  correct: { back: color.leaf, text: "#FFFFFF", word: "right place" },
-  present: { back: color.gold, text: color.ink, word: "wrong place" },
-  absent: { back: "#6B7891", text: "#FFFFFF", word: "not in the word" },
-};
-export function Keyboard({ onLetter, onDelete, onEnter, marks = {}, used, disabled, alphabet }: {
-  onLetter: (l: string) => void; onDelete?: () => void; onEnter?: () => void; marks?: Partial<Record<string, Mark>>; used?: boolean; disabled?: boolean; alphabet?: Alphabet;
+export const markOf = (mark: Mark): { back: string; text: string; word: string } => ({
+  correct: { back: color.leaf, text: color.onLeaf, word: t("right place") },
+  present: { back: color.gold, text: color.onGold, word: t("wrong place") },
+  absent: { back: "#6B7891", text: "#FFFFFF", word: t("not in the word") },
+})[mark];
+export function Keyboard({ onLetter, onDelete, onEnter, marks = {}, used, waiting, disabled, alphabet }: {
+  onLetter: (l: string) => void; onDelete?: () => void; onEnter?: () => void; marks?: Partial<Record<string, Mark>>; used?: boolean; /** Letters on their way to the server. */ waiting?: string[]; disabled?: boolean; alphabet?: Alphabet;
 }) {
   useEffect(() => {
     if (Platform.OS !== "web" || disabled) return;
@@ -37,9 +38,9 @@ export function Keyboard({ onLetter, onDelete, onEnter, marks = {}, used, disabl
     const m = marks[l];
     const label = alphabet?.[l] ?? l;
     return (
-      <Pressable key={l} accessibilityRole="button" accessibilityLabel={m ? `${label}, ${MARKS[m].word}` : label} disabled={disabled || (used && !!m)} onPress={() => onLetter(l)}
-        style={({ pressed }) => [st.key, m && { backgroundColor: MARKS[m].back }, m === "absent" && { opacity: 0.55 }, pressed && { opacity: 0.5 }]}>
-        <Text maxFontSizeMultiplier={1.1} style={[st.letter, { fontSize: 19 * fit(label) }, m && { color: MARKS[m].text }]}>{label}</Text>
+      <Pressable key={l} accessibilityRole="button" accessibilityLabel={m ? `${label}, ${markOf(m).word}` : label} disabled={disabled || (used && !!m) || waiting?.includes(l)} onPress={() => onLetter(l)}
+        style={({ pressed }) => [st.key, m && { backgroundColor: markOf(m).back }, m === "absent" && { opacity: 0.55 }, waiting?.includes(l) && { backgroundColor: color.gold }, pressed && { opacity: 0.5 }]}>
+        <Text maxFontSizeMultiplier={1.1} style={[st.letter, { fontSize: 19 * fit(label) }, m && { color: markOf(m).text }, waiting?.includes(l) && { color: color.onGold }]}>{label}</Text>
       </Pressable>
     );
   };
@@ -48,16 +49,16 @@ export function Keyboard({ onLetter, onDelete, onEnter, marks = {}, used, disabl
     <View style={{ gap: 6, marginTop: "auto", paddingTop: 16 }}>
       {rows.map((row, i) => (
         <View key={row} style={{ flexDirection: "row", gap: 4, justifyContent: "center" }}>
-          {i === rows.length - 1 && onEnter ? <Pressable accessibilityRole="button" accessibilityLabel="Enter" disabled={disabled} onPress={onEnter} style={[st.key, st.wide]}><Icon name="keyboard-return" /></Pressable> : null}
+          {i === rows.length - 1 && onEnter ? <Pressable accessibilityRole="button" accessibilityLabel={t("Enter")} disabled={disabled} onPress={onEnter} style={[st.key, st.wide]}><Icon name="keyboard-return" /></Pressable> : null}
           {[...row].map(key)}
-          {i === rows.length - 1 && onDelete ? <Pressable accessibilityRole="button" accessibilityLabel="Delete" disabled={disabled} onPress={onDelete} style={[st.key, st.wide]}><Icon name="backspace-outline" /></Pressable> : null}
+          {i === rows.length - 1 && onDelete ? <Pressable accessibilityRole="button" accessibilityLabel={t("Delete")} disabled={disabled} onPress={onDelete} style={[st.key, st.wide]}><Icon name="backspace-outline" /></Pressable> : null}
         </View>
       ))}
     </View>
   );
 }
-const st = StyleSheet.create({
-  key: { flex: 1, maxWidth: 46, height: 52, borderRadius: 7, backgroundColor: "#D5E3EA", alignItems: "center", justifyContent: "center" },
+const st = themed(() => ({
+  key: { flex: 1, maxWidth: 46, height: 52, borderRadius: 7, backgroundColor: color.key, alignItems: "center", justifyContent: "center" },
   wide: { flex: 1.5, maxWidth: 68 },
   letter: { fontFamily: font.display, fontSize: 19, lineHeight: 26, color: color.ink },
-});
+}));

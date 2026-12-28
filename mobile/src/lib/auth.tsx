@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { Platform } from "react-native";
 import { api } from "./api";
 import { auth } from "./firebase";
+import { clearReminders, forgetDevice } from "./notifications";
 import { queryClient } from "./queries";
 
 const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
@@ -75,6 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await sendPasswordResetEmail(auth!, email.trim());
     },
     async signOut() {
+      // The next person to use this phone shouldn't get this reader's messages.
+      await Promise.all([forgetDevice(), clearReminders()]);
       if (nativeGoogle) await google().GoogleSignin.signOut().catch(() => {});
       await firebaseSignOut(auth!);
       queryClient.clear();

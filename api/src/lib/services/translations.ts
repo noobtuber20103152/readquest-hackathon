@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { llm } from "../ai/llm";
 import { env } from "../env";
-import { ApiError, ProcessingError } from "../errors";
+import { ApiError, notFound, ProcessingError } from "../errors";
 import { buildGame } from "../games/build";
 import type { ChapterKnowledge } from "../games/knowledge";
 import { scriptOf } from "../games/letters";
@@ -33,14 +33,20 @@ const languageOf = (id: string) => id.slice(chapterIdWithin(id).length + 1);
 const partsFile = (uid: string, id: string) => files.translation(uid, documentIdOf(chapterIdWithin(id)), `${id}-games`);
 const save = (uid: string, chapterId: string, language: string, value: Translation) => chapterRef(uid, chapterId).update({ [`translations.${language}`]: value });
 
-/** Sets the language of a whole book's games. Each chapter is rewritten when the reader gets to it. */
+/** Sets the one language a whole book is read, heard and played in. Each chapter is translated when the reader gets to it. */
+export async function setBookLanguage(uid: string, documentId: string, language: string) {
+  const ref = documentRef(uid, documentId);
+  const doc = (await ref.get()).data();
+  if (!doc) throw notFound("That document");
+  const wanted = language === doc.language ? null : language;
+  const batch = ref.firestore.batch();
+  batch.update(ref, { readLanguage: wanted });
+  for (const c of (await chapters(uid, documentId).get()).docs) batch.update(c.ref, { gameLanguage: wanted });
+  await batch.commit();
+}
 export async function setGameLanguage(uid: string, chapterId: string, language: string) {
   await requireUnlocked(uid, chapterId);
-  const documentId = documentIdOf(chapterId);
-  const doc = (await documentRef(uid, documentId).get()).data()!;
-  const batch = chapterRef(uid, chapterId).firestore.batch();
-  for (const c of (await chapters(uid, documentId).get()).docs) batch.update(c.ref, { gameLanguage: language === doc.language ? null : language });
-  await batch.commit();
+  await setBookLanguage(uid, documentIdOf(chapterId), language);
 }
 
 /** Makes sure a chapter's games are ready, or on their way, in the language its reader chose. */

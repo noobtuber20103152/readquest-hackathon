@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { LEVEL, useBand } from "@/lib/band";
 import { bad, good, tap } from "@/lib/haptics";
+import { t } from "@/lib/i18n";
 import { useMic, type Recording } from "@/lib/mic";
-import { color, font } from "@/lib/theme";
+import { color, font, themed } from "@/lib/theme";
 import type { GameProps } from "@/lib/types";
 import { useAnswer } from "@/lib/use-answer";
 import { Button, Notice, T } from "../ui";
@@ -118,7 +119,7 @@ export function ConceptRap({ view, finished, play, gameId, sessionId }: GameProp
   if (phase === "ready") {
     return (
       <Ready icon="microphone-variant" title={view.title} resume={view.current > 0} onStart={begin}
-        steps={["Listen to each rhyme over the beat.", "It stops before the last word. Fill it in before the beat moves on.", `Get ${view.total - 1} of ${view.total} right to win.`]}>
+        steps={["Listen to each rhyme over the beat.", "It stops before the last word. Fill it in before the beat moves on.", t("Get {n} of {of} right to win.", { n: view.total - 1, of: view.total })]}>
         {problem ? <Notice>{problem}</Notice> : null}
         <Choice label="Answer by" value={mode} onChange={setMode} options={[{ value: "tap", label: "Tapping", icon: "gesture-tap" }, { value: "speak", label: "Speaking", icon: "microphone" }]} />
       </Ready>
@@ -127,7 +128,7 @@ export function ConceptRap({ view, finished, play, gameId, sessionId }: GameProp
   const bar = view.bars[at];
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ flexDirection: "row", gap: 6 }} accessible accessibilityLabel={`Rhyme ${at + 1} of ${view.total}`}>
+      <View style={{ flexDirection: "row", gap: 6 }} accessible accessibilityLabel={t("Rhyme {n} of {of}", { n: at + 1, of: view.total })}>
         {view.bars.map((b, i) => <View key={i} style={[st.dot, { backgroundColor: b.correct === true ? color.leaf : b.correct === false ? color.ribbon : i === at ? color.gold : color.line }]} />)}
       </View>
       {problem ? <Notice>{problem}</Notice> : null}
@@ -148,17 +149,17 @@ export function ConceptRap({ view, finished, play, gameId, sessionId }: GameProp
           );
         })}
       </View>
-      {last ? <Verdict tone={last.correct ? "good" : "bad"} title={last.correct ? "On the beat!" : `It was ${nice(last.word)}`}>{last.heard ? `I heard “${last.heard}”.` : null}</Verdict>
-        : retry !== null ? <Verdict tone="wait" title="One more go">{retry ? `I heard “${retry}”.` : "I didn't catch that."}</Verdict>
+      {last ? <Verdict tone={last.correct ? "good" : "bad"} title={last.correct ? "On the beat!" : t("It was: {word}", { word: nice(last.word) })}>{last.heard ? t("I heard “{words}”.", { words: last.heard }) : null}</Verdict>
+        : retry !== null ? <Verdict tone="wait" title="One more go">{retry ? t("I heard “{words}”.", { words: retry }) : t("I didn't catch that.")}</Verdict>
         : phase === "checking" ? <Verdict tone="wait" title="Checking" /> : null}
       {listening ? <MicButton level={mic.level} onPress={mic.done} /> : null}
     </View>
   );
 }
-const st = StyleSheet.create({
+const st = themed(() => ({
   dot: { flex: 1, height: 8, borderRadius: 4 },
   blank: { color: "#FFFFFF", textDecorationLine: "underline" },
   verse: { fontFamily: font.strong, fontSize: 16, lineHeight: 24, color: "#FFFFFF", textAlign: "center" },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   option: { flexGrow: 1, flexBasis: "45%", minHeight: 62, borderRadius: 14, borderWidth: 2, borderColor: color.line, backgroundColor: color.card, alignItems: "center", justifyContent: "center" },
-});
+}));

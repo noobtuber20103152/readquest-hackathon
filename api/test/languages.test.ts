@@ -191,8 +191,8 @@ describe("playing a book in another language", () => {
     await ok("POST", `/api/chapters/${first}/audiobook`, { language: "ta" });
     await until(`/api/audiobooks/${first}-ta/status`, (a) => a.generationStatus === "completed");
     expect(count()).toBe(before);
-    // Reading and playing keep their own languages.
-    expect((await ok("GET", `/api/chapters/${first}`)).language.current).toBe("en");
+    // A book has one language, so its games follow the text.
+    expect((await until(`/api/chapters/${first}`, (c) => c.language.status !== "working")).language).toMatchObject({ current: "ta", status: "ready" });
     expect((await ok("POST", `/api/chapters/${first}/text/language`, { language: "en" })).paragraphs).toEqual(english.paragraphs);
     expect((await call("POST", `/api/chapters/${first}/text/language`, { language: "fr" })).status).toBe(400);
   });

@@ -1,0 +1,1663 @@
+{
+ "title": "The Bee Year",
+ "language": "en",
+ "chapters": [
+  {
+   "title": "Inside the Hive",
+   "chapter": {
+    "text": "Chapter 1: Inside the Hive\n\nA honeybee colony is a crowded city built from wax. At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day. Around her work tens of thousands of sterile sisters, the workers, who do almost every job the colony needs. The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.\n\nThe city itself is made of comb, a sheet of six-sided cells. Each hexagon shares its walls with its neighbours, so the bees store the most honey with the least wax. Some cells hold food. Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.\n\nEvery worker begins the same way. First the queen places an egg in an empty cell. After three days the egg hatches into a larva, a white grub that does nothing but eat. Nurse bees feed the larva for about six days. Then workers seal the cell with a wax lid, and the larva becomes a pupa. Twelve days later an adult bee chews through the lid and crawls out.\n\nA worker's age decides her job. For the first days she is a cleaner, polishing cells for the next egg. Soon she becomes a nurse and feeds the young with royal jelly, a rich food made in glands in her head. Later she turns builder and shapes new comb from flakes of wax. Next she may stand at the entrance as a guard, checking the scent of every arrival. Only in her last weeks does she leave the nest as a forager.\n\nTemperature matters as much as food. The brood must stay close to thirty-five degrees. On cold nights bees shiver their flight muscles to make heat, and on hot days they fan their wings and spread water to cool the nest. In winter the colony gathers into a tight cluster and lives on its stored honey until spring.",
+    "pages": [
+     {
+      "number": 1,
+      "start": 0
+     }
+    ],
+    "language": "en"
+   },
+   "knowledge": {
+    "summary": "A honeybee colony is run by one queen and thousands of workers. Workers grow from egg to adult in sealed wax cells and change jobs as they age. The colony keeps its young warm all year.",
+    "concepts": [
+     {
+      "name": "queen",
+      "explanation": "The only female that lays fertile eggs.",
+      "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+      "page": 1
+     },
+     {
+      "name": "drone",
+      "explanation": "A male bee whose only purpose is to mate.",
+      "quote": "The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.",
+      "page": 1
+     },
+     {
+      "name": "brood",
+      "explanation": "The eggs, larvae and pupae growing in the nest.",
+      "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "page": 1
+     },
+     {
+      "name": "larva",
+      "explanation": "A white grub that does nothing but eat.",
+      "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "page": 1
+     },
+     {
+      "name": "honey",
+      "explanation": "The food a colony stores for winter.",
+      "quote": "A honeybee colony is a crowded city built from wax.",
+      "page": 1
+     },
+     {
+      "name": "nurse",
+      "explanation": "A young worker that feeds the grubs.",
+      "quote": "Nurse bees feed the larva for about six days.",
+      "page": 1
+     }
+    ],
+    "facts": [
+     {
+      "text": "A honeybee colony is a crowded city built from wax.",
+      "quote": "A honeybee colony is a crowded city built from wax.",
+      "page": 1,
+      "offset": 28
+     },
+     {
+      "text": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+      "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+      "page": 1,
+      "offset": 80
+     },
+     {
+      "text": "Around her work tens of thousands of sterile sisters, the workers, who do almost every job the colony needs.",
+      "quote": "Around her work tens of thousands of sterile sisters, the workers, who do almost every job the colony needs.",
+      "page": 1,
+      "offset": 218
+     },
+     {
+      "text": "The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.",
+      "quote": "The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.",
+      "page": 1,
+      "offset": 327
+     },
+     {
+      "text": "The city itself is made of comb, a sheet of six-sided cells.",
+      "quote": "The city itself is made of comb, a sheet of six-sided cells.",
+      "page": 1,
+      "offset": 440
+     },
+     {
+      "text": "Each hexagon shares its walls with its neighbours, so the bees store the most honey with the least wax.",
+      "quote": "Each hexagon shares its walls with its neighbours, so the bees store the most honey with the least wax.",
+      "page": 1,
+      "offset": 501
+     },
+     {
+      "text": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "page": 1,
+      "offset": 627
+     },
+     {
+      "text": "First the queen places an egg in an empty cell.",
+      "quote": "First the queen places an egg in an empty cell.",
+      "page": 1,
+      "offset": 776
+     },
+     {
+      "text": "After three days the egg hatches into a larva, a white grub that does nothing but eat.",
+      "quote": "After three days the egg hatches into a larva, a white grub that does nothing but eat.",
+      "page": 1,
+      "offset": 824
+     }
+    ],
+    "terms": [
+     {
+      "word": "QUEEN",
+      "definition": "The only female that lays fertile eggs",
+      "hint": "She may lay a thousand eggs in a day",
+      "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+      "page": 1
+     },
+     {
+      "word": "DRONE",
+      "definition": "A male bee whose only purpose is to mate",
+      "hint": "He does no work in the nest",
+      "quote": "The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.",
+      "page": 1
+     },
+     {
+      "word": "BROOD",
+      "definition": "The eggs, larvae and pupae growing in the nest",
+      "hint": "It is kept near thirty-five degrees",
+      "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "page": 1
+     },
+     {
+      "word": "LARVA",
+      "definition": "A white grub that does nothing but eat",
+      "hint": "It hatches after three days",
+      "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "page": 1
+     },
+     {
+      "word": "HONEY",
+      "definition": "The food a colony stores for winter",
+      "hint": "It fills many of the wax cells",
+      "quote": "A honeybee colony is a crowded city built from wax.",
+      "page": 1
+     },
+     {
+      "word": "NURSE",
+      "definition": "A young worker that feeds the grubs",
+      "hint": "She makes royal jelly",
+      "quote": "Nurse bees feed the larva for about six days.",
+      "page": 1
+     },
+     {
+      "word": "GUARD",
+      "definition": "A worker that checks arrivals at the entrance",
+      "hint": "She smells every visitor",
+      "quote": "Next she may stand at the entrance as a guard, checking the scent of every arrival.",
+      "page": 1
+     },
+     {
+      "word": "COLONY",
+      "definition": "The whole community of bees living together",
+      "hint": "A crowded city built from wax",
+      "quote": "A honeybee colony is a crowded city built from wax.",
+      "page": 1
+     },
+     {
+      "word": "HEXAGON",
+      "definition": "The six-sided shape of each cell",
+      "hint": "It shares its walls with neighbours",
+      "quote": "Each hexagon shares its walls with its neighbours, so the bees store the most honey with the least wax.",
+      "page": 1
+     },
+     {
+      "word": "BUILDER",
+      "definition": "A worker that shapes new comb",
+      "hint": "She works with flakes of wax",
+      "quote": "Later she turns builder and shapes new comb from flakes of wax.",
+      "page": 1
+     },
+     {
+      "word": "FORAGER",
+      "definition": "A worker that leaves the nest to gather food",
+      "hint": "It is the last job of a worker's life",
+      "quote": "Only in her last weeks does she leave the nest as a forager.",
+      "page": 1
+     },
+     {
+      "word": "CLUSTER",
+      "definition": "The tight group bees form in winter",
+      "hint": "It keeps the bees warm",
+      "quote": "In winter the colony gathers into a tight cluster and lives on its stored honey until spring.",
+      "page": 1
+     },
+     {
+      "word": "CLEANER",
+      "definition": "A worker's first job, polishing cells",
+      "hint": "She prepares cells for the next egg",
+      "quote": "For the first days she is a cleaner, polishing cells for the next egg.",
+      "page": 1
+     },
+     {
+      "word": "ENTRANCE",
+      "definition": "The place where arrivals are checked",
+      "hint": "The way into the nest",
+      "quote": "Next she may stand at the entrance as a guard, checking the scent of every arrival.",
+      "page": 1
+     },
+     {
+      "word": "MUSCLES",
+      "definition": "The body parts bees shiver to make heat",
+      "hint": "They also power flight",
+      "quote": "On cold nights bees shiver their flight muscles to make heat, and on hot days they fan their wings and spread water to cool the nest.",
+      "page": 1
+     },
+     {
+      "word": "WINTER",
+      "definition": "The season when bees live on stored food",
+      "hint": "It ends in spring",
+      "quote": "In winter the colony gathers into a tight cluster and lives on its stored honey until spring.",
+      "page": 1
+     },
+     {
+      "word": "GLANDS",
+      "definition": "The organs in the head that make royal jelly",
+      "hint": "Nurses rely on them",
+      "quote": "Soon she becomes a nurse and feeds the young with royal jelly, a rich food made in glands in her head.",
+      "page": 1
+     },
+     {
+      "word": "SUMMER",
+      "definition": "The season when the most eggs are laid",
+      "hint": "The busiest time for the queen",
+      "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+      "page": 1
+     }
+    ],
+    "questions": [
+     {
+      "question": "Why do bees build cells with six sides?",
+      "correct": "They hold the most honey for the least wax",
+      "distractors": [
+       "They are easier for the queen to count",
+       "They keep rain out of the hive",
+       "They make the comb lighter to carry"
+      ],
+      "explanation": "Each hexagon shares its walls with its neighbours, so little wax is wasted.",
+      "hint": "Think about what neighbouring cells share.",
+      "conceptNote": "Hexagons fit together with no gaps, and every wall does two jobs.",
+      "difficulty": "medium",
+      "concept": "hexagon",
+      "quote": "Each hexagon shares its walls with its neighbours, so the bees store the most honey with the least wax.",
+      "page": 1
+     },
+     {
+      "question": "Who lays the fertile eggs in a honeybee colony?",
+      "correct": "The queen",
+      "distractors": [
+       "The oldest worker",
+       "Any nurse bee",
+       "The drones"
+      ],
+      "explanation": "A colony has a single queen, and she is the only female that lays fertile eggs.",
+      "hint": "There is only one of her.",
+      "conceptNote": "Think about who the whole colony is built around.",
+      "difficulty": "easy",
+      "concept": "queen",
+      "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+      "page": 1
+     },
+     {
+      "question": "What is a drone's only purpose?",
+      "correct": "To mate with a queen from another hive",
+      "distractors": [
+       "To guard the entrance",
+       "To fan the nest on hot days",
+       "To collect nectar"
+      ],
+      "explanation": "Drones are the males. They do none of the work of the colony.",
+      "hint": "He does no work inside the nest.",
+      "conceptNote": "The males have one task, and it takes them away from home.",
+      "difficulty": "easy",
+      "concept": "drone",
+      "quote": "The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.",
+      "page": 1
+     },
+     {
+      "question": "How long does a honeybee egg take to hatch?",
+      "correct": "Three days",
+      "distractors": [
+       "One day",
+       "Six days",
+       "Twelve days"
+      ],
+      "explanation": "The egg hatches into a larva after three days.",
+      "hint": "It is the shortest stage of the three.",
+      "conceptNote": "An egg, then a grub, then a sealed cell: each stage has its own length.",
+      "difficulty": "medium",
+      "concept": "egg",
+      "quote": "After three days the egg hatches into a larva, a white grub that does nothing but eat.",
+      "page": 1
+     },
+     {
+      "question": "What happens to a larva after about six days of feeding?",
+      "correct": "Workers seal its cell with wax",
+      "distractors": [
+       "It leaves the hive",
+       "It begins to clean cells",
+       "The queen feeds it honey"
+      ],
+      "explanation": "Under the wax lid the larva becomes a pupa.",
+      "hint": "Something closes over it.",
+      "conceptNote": "After eating comes a quiet stage, hidden from view.",
+      "difficulty": "medium",
+      "concept": "larva",
+      "quote": "Then workers seal the cell with a wax lid, and the larva becomes a pupa.",
+      "page": 1
+     },
+     {
+      "question": "Which job does a worker do first?",
+      "correct": "Cleaning cells",
+      "distractors": [
+       "Guarding the entrance",
+       "Shaping new comb",
+       "Gathering food"
+      ],
+      "explanation": "A new worker polishes cells for the next egg before she does anything else.",
+      "hint": "It gets the nursery ready.",
+      "conceptNote": "A worker's jobs begin deep in the nest and move outward.",
+      "difficulty": "easy",
+      "concept": "cleaner",
+      "quote": "For the first days she is a cleaner, polishing cells for the next egg.",
+      "page": 1
+     },
+     {
+      "question": "Where does royal jelly come from?",
+      "correct": "Glands in a nurse bee's head",
+      "distractors": [
+       "The nectar of white flowers",
+       "Flakes of melted wax",
+       "The queen's cell"
+      ],
+      "explanation": "Nurses make this rich food themselves and feed it to the young.",
+      "hint": "The nurse makes it herself.",
+      "conceptNote": "It is not gathered. It is made inside a bee.",
+      "difficulty": "hard",
+      "concept": "nurse",
+      "quote": "Soon she becomes a nurse and feeds the young with royal jelly, a rich food made in glands in her head.",
+      "page": 1
+     },
+     {
+      "question": "What does a guard bee check at the entrance?",
+      "correct": "The scent of every arrival",
+      "distractors": [
+       "The weight of the pollen",
+       "The colour of the wings",
+       "The time of day"
+      ],
+      "explanation": "A guard tells friends from strangers by smell.",
+      "hint": "It has nothing to do with sight.",
+      "conceptNote": "In a dark, crowded nest, one sense is more useful than the eyes.",
+      "difficulty": "medium",
+      "concept": "guard",
+      "quote": "Next she may stand at the entrance as a guard, checking the scent of every arrival.",
+      "page": 1
+     },
+     {
+      "question": "When does a worker become a forager?",
+      "correct": "In the last weeks of her life",
+      "distractors": [
+       "As soon as she hatches",
+       "Before she makes royal jelly",
+       "Only in winter"
+      ],
+      "explanation": "Foraging is the most dangerous job, and it comes last.",
+      "hint": "It is the final job on the list.",
+      "conceptNote": "The riskiest work is left until the end.",
+      "difficulty": "hard",
+      "concept": "forager",
+      "quote": "Only in her last weeks does she leave the nest as a forager.",
+      "page": 1
+     },
+     {
+      "question": "How do bees warm the nest on a cold night?",
+      "correct": "They shiver their flight muscles",
+      "distractors": [
+       "They burn stored honey",
+       "They seal the entrance with wax",
+       "They dance in circles"
+      ],
+      "explanation": "Shivering makes heat without moving the wings.",
+      "hint": "People do this too when they are cold.",
+      "conceptNote": "Muscles give off heat when they work, even when nothing moves.",
+      "difficulty": "medium",
+      "concept": "muscles",
+      "quote": "On cold nights bees shiver their flight muscles to make heat, and on hot days they fan their wings and spread water to cool the nest.",
+      "page": 1
+     },
+     {
+      "question": "What temperature must the brood stay close to?",
+      "correct": "Thirty-five degrees",
+      "distractors": [
+       "Fifteen degrees",
+       "Twenty-five degrees",
+       "Fifty degrees"
+      ],
+      "explanation": "The brood is kept at about thirty-five degrees all year.",
+      "hint": "It is close to the warmth of your own body.",
+      "conceptNote": "The young are more sensitive to heat and cold than the adults.",
+      "difficulty": "expert",
+      "concept": "brood",
+      "quote": "The brood must stay close to thirty-five degrees.",
+      "page": 1
+     },
+     {
+      "question": "How does a colony get through the winter?",
+      "correct": "It clusters together and eats stored honey",
+      "distractors": [
+       "It flies to a warmer place",
+       "It sleeps in sealed cells",
+       "It raises more drones"
+      ],
+      "explanation": "The bees gather into a tight cluster and live on their honey until spring.",
+      "hint": "Remember what the wax cells are full of.",
+      "conceptNote": "Two things matter in winter: warmth and food.",
+      "difficulty": "hard",
+      "concept": "cluster",
+      "quote": "In winter the colony gathers into a tight cluster and lives on its stored honey until spring.",
+      "page": 1
+     },
+     {
+      "question": "Which of these is a stage that comes after the larva?",
+      "correct": "Pupa",
+      "distractors": [
+       "Egg",
+       "Drone",
+       "Forager"
+      ],
+      "explanation": "The order is egg, larva, pupa, adult.",
+      "hint": "It happens under a wax lid.",
+      "conceptNote": "Four stages lead from the queen's egg to a flying bee.",
+      "difficulty": "expert",
+      "concept": "larva",
+      "quote": "Then workers seal the cell with a wax lid, and the larva becomes a pupa.",
+      "page": 1
+     }
+    ],
+    "pairs": [
+     {
+      "left": "queen",
+      "right": "The only female that lays fertile eggs",
+      "kind": "Word and meaning",
+      "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+      "page": 1
+     },
+     {
+      "left": "drone",
+      "right": "A male bee whose only purpose is to mate",
+      "kind": "Word and meaning",
+      "quote": "The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.",
+      "page": 1
+     },
+     {
+      "left": "brood",
+      "right": "The eggs, larvae and pupae growing in the nest",
+      "kind": "Word and meaning",
+      "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "page": 1
+     },
+     {
+      "left": "larva",
+      "right": "A white grub that does nothing but eat",
+      "kind": "Word and meaning",
+      "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "page": 1
+     },
+     {
+      "left": "honey",
+      "right": "The food a colony stores for winter",
+      "kind": "Word and meaning",
+      "quote": "A honeybee colony is a crowded city built from wax.",
+      "page": 1
+     },
+     {
+      "left": "nurse",
+      "right": "A young worker that feeds the grubs",
+      "kind": "Word and meaning",
+      "quote": "Nurse bees feed the larva for about six days.",
+      "page": 1
+     },
+     {
+      "left": "guard",
+      "right": "A worker that checks arrivals at the entrance",
+      "kind": "Word and meaning",
+      "quote": "Next she may stand at the entrance as a guard, checking the scent of every arrival.",
+      "page": 1
+     },
+     {
+      "left": "colony",
+      "right": "The whole community of bees living together",
+      "kind": "Word and meaning",
+      "quote": "A honeybee colony is a crowded city built from wax.",
+      "page": 1
+     },
+     {
+      "left": "hexagon",
+      "right": "The six-sided shape of each cell",
+      "kind": "Word and meaning",
+      "quote": "Each hexagon shares its walls with its neighbours, so the bees store the most honey with the least wax.",
+      "page": 1
+     },
+     {
+      "left": "builder",
+      "right": "A worker that shapes new comb",
+      "kind": "Word and meaning",
+      "quote": "Later she turns builder and shapes new comb from flakes of wax.",
+      "page": 1
+     },
+     {
+      "left": "forager",
+      "right": "A worker that leaves the nest to gather food",
+      "kind": "Word and meaning",
+      "quote": "Only in her last weeks does she leave the nest as a forager.",
+      "page": 1
+     }
+    ],
+    "sequences": [
+     {
+      "title": "How an egg becomes an adult worker",
+      "items": [
+       "The queen places an egg in an empty cell",
+       "The egg hatches into a larva",
+       "Nurse bees feed the larva",
+       "Workers seal the cell with a wax lid",
+       "An adult bee chews through the lid"
+      ],
+      "explanation": "Each step has to happen before the next one can.",
+      "quote": "First the queen places an egg in an empty cell",
+      "page": 1
+     }
+    ],
+    "connections": [
+     {
+      "groups": [
+       {
+        "category": "Jobs a worker does",
+        "words": [
+         "cleaner",
+         "nurse",
+         "builder",
+         "guard"
+        ],
+        "explanation": "All of these belong to: jobs a worker does."
+       },
+       {
+        "category": "Stages and names of the young",
+        "words": [
+         "egg",
+         "larva",
+         "pupa",
+         "brood"
+        ],
+        "explanation": "All of these belong to: stages and names of the young."
+       },
+       {
+        "category": "Found in the comb's structure",
+        "words": [
+         "wax",
+         "hexagon",
+         "walls",
+         "cells"
+        ],
+        "explanation": "All of these belong to: found in the comb's structure."
+       },
+       {
+        "category": "Keeping the nest at the right heat",
+        "words": [
+         "shiver",
+         "fan",
+         "water",
+         "cluster"
+        ],
+        "explanation": "All of these belong to: keeping the nest at the right heat."
+       }
+      ]
+     }
+    ],
+    "raps": [
+     {
+      "title": "Hive Mind",
+      "bars": [
+       {
+        "setup": "A crowded city, the busiest you've seen",
+        "punch": "a thousand eggs a day are laid by the",
+        "word": "QUEEN",
+        "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+        "page": 1
+       },
+       {
+        "setup": "Thirty-five degrees sets the right kind of mood",
+        "punch": "warm in the centre they are growing the",
+        "word": "BROOD",
+        "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+        "page": 1
+       },
+       {
+        "setup": "The winter is long and the days are not sunny",
+        "punch": "the colony lives on its stores of",
+        "word": "HONEY",
+        "quote": "A honeybee colony is a crowded city built from wax.",
+        "page": 1
+       },
+       {
+        "setup": "He does no work and he lives on a loan",
+        "punch": "a male with one purpose is known as a",
+        "word": "DRONE",
+        "quote": "The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.",
+        "page": 1
+       }
+      ]
+     }
+    ],
+    "riddles": [
+     {
+      "word": "QUEEN",
+      "clue": "The only female that lays fertile eggs. What am I?",
+      "hinglish": "Poore hive mein sirf yeh ek female fertile eggs deti hai. Bolo kaun?",
+      "aliases": [
+       "rani",
+       "rani makkhi"
+      ],
+      "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+      "page": 1
+     },
+     {
+      "word": "BROOD",
+      "clue": "The eggs, larvae and pupae growing in the nest. What am I?",
+      "hinglish": "Socho aur bolo: the eggs, larvae and pupae growing in the nest. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "page": 1
+     },
+     {
+      "word": "LARVA",
+      "clue": "A white grub that does nothing but eat. What am I?",
+      "hinglish": "Socho aur bolo: a white grub that does nothing but eat. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Others hold brood, the name beekeepers give to the eggs, larvae and pupae growing in the warm centre of the nest.",
+      "page": 1
+     },
+     {
+      "word": "HONEY",
+      "clue": "The food a colony stores for winter. What am I?",
+      "hinglish": "Winter mein colony isi meethi cheez par zinda rehti hai. Kya hai yeh?",
+      "aliases": [
+       "shahad",
+       "madhu"
+      ],
+      "quote": "A honeybee colony is a crowded city built from wax.",
+      "page": 1
+     },
+     {
+      "word": "NURSE",
+      "clue": "A young worker that feeds the grubs. What am I?",
+      "hinglish": "Socho aur bolo: a young worker that feeds the grubs. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Nurse bees feed the larva for about six days.",
+      "page": 1
+     },
+     {
+      "word": "GUARD",
+      "clue": "A worker that checks arrivals at the entrance. What am I?",
+      "hinglish": "Socho aur bolo: a worker that checks arrivals at the entrance. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Next she may stand at the entrance as a guard, checking the scent of every arrival.",
+      "page": 1
+     },
+     {
+      "word": "COLONY",
+      "clue": "The whole community of bees living together. What am I?",
+      "hinglish": "Socho aur bolo: the whole community of bees living together. Yeh kya hai?",
+      "aliases": [],
+      "quote": "A honeybee colony is a crowded city built from wax.",
+      "page": 1
+     },
+     {
+      "word": "HEXAGON",
+      "clue": "The six-sided shape of each cell. What am I?",
+      "hinglish": "Socho aur bolo: the six-sided shape of each cell. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Each hexagon shares its walls with its neighbours, so the bees store the most honey with the least wax.",
+      "page": 1
+     },
+     {
+      "word": "BUILDER",
+      "clue": "A worker that shapes new comb. What am I?",
+      "hinglish": "Socho aur bolo: a worker that shapes new comb. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Later she turns builder and shapes new comb from flakes of wax.",
+      "page": 1
+     },
+     {
+      "word": "FORAGER",
+      "clue": "A worker that leaves the nest to gather food. What am I?",
+      "hinglish": "Socho aur bolo: a worker that leaves the nest to gather food. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Only in her last weeks does she leave the nest as a forager.",
+      "page": 1
+     },
+     {
+      "word": "CLUSTER",
+      "clue": "The tight group bees form in winter. What am I?",
+      "hinglish": "Socho aur bolo: the tight group bees form in winter. Yeh kya hai?",
+      "aliases": [],
+      "quote": "In winter the colony gathers into a tight cluster and lives on its stored honey until spring.",
+      "page": 1
+     },
+     {
+      "word": "CLEANER",
+      "clue": "A worker's first job, polishing cells. What am I?",
+      "hinglish": "Socho aur bolo: a worker's first job, polishing cells. Yeh kya hai?",
+      "aliases": [],
+      "quote": "For the first days she is a cleaner, polishing cells for the next egg.",
+      "page": 1
+     },
+     {
+      "word": "ENTRANCE",
+      "clue": "The place where arrivals are checked. What am I?",
+      "hinglish": "Socho aur bolo: the place where arrivals are checked. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Next she may stand at the entrance as a guard, checking the scent of every arrival.",
+      "page": 1
+     },
+     {
+      "word": "MUSCLES",
+      "clue": "The body parts bees shiver to make heat. What am I?",
+      "hinglish": "Socho aur bolo: the body parts bees shiver to make heat. Yeh kya hai?",
+      "aliases": [],
+      "quote": "On cold nights bees shiver their flight muscles to make heat, and on hot days they fan their wings and spread water to cool the nest.",
+      "page": 1
+     },
+     {
+      "word": "WINTER",
+      "clue": "The season when bees live on stored food. What am I?",
+      "hinglish": "Socho aur bolo: the season when bees live on stored food. Yeh kya hai?",
+      "aliases": [],
+      "quote": "In winter the colony gathers into a tight cluster and lives on its stored honey until spring.",
+      "page": 1
+     },
+     {
+      "word": "GLANDS",
+      "clue": "The organs in the head that make royal jelly. What am I?",
+      "hinglish": "Socho aur bolo: the organs in the head that make royal jelly. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Soon she becomes a nurse and feeds the young with royal jelly, a rich food made in glands in her head.",
+      "page": 1
+     },
+     {
+      "word": "SUMMER",
+      "clue": "The season when the most eggs are laid. What am I?",
+      "hinglish": "Socho aur bolo: the season when the most eggs are laid. Yeh kya hai?",
+      "aliases": [],
+      "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+      "page": 1
+     }
+    ],
+    "stories": [
+     {
+      "title": "The Ballad of the Hive",
+      "lines": [
+       {
+        "text": "In a city of wax, where thousands reside",
+        "lie": false,
+        "truth": "",
+        "quote": "A honeybee colony is a crowded city built from wax.",
+        "page": 1
+       },
+       {
+        "text": "One queen lays the eggs, with her daughters beside",
+        "lie": false,
+        "truth": "",
+        "quote": "At its heart lives a single queen, the only female that lays fertile eggs, and in early summer she may lay more than a thousand in a day.",
+        "page": 1
+       },
+       {
+        "text": "The drones do the building, from morning till night",
+        "lie": true,
+        "truth": "Drones have only one purpose, to mate. Workers build the comb",
+        "quote": "The males are called drones, and a drone has only one purpose, which is to mate with a queen from another hive.",
+        "page": 1
+       },
+       {
+        "text": "Each cell has six sides, and the walls are shared tight",
+        "lie": false,
+        "truth": "",
+        "quote": "Each hexagon shares its walls with its neighbours, so the bees store the most honey with the least wax.",
+        "page": 1
+       },
+       {
+        "text": "In three days the egg becomes larva, all white",
+        "lie": false,
+        "truth": "",
+        "quote": "After three days the egg hatches into a larva, a white grub that does nothing but eat.",
+        "page": 1
+       },
+       {
+        "text": "The brood must be kept at fifteen degrees",
+        "lie": true,
+        "truth": "The brood is kept close to thirty-five degrees",
+        "quote": "The brood must stay close to thirty-five degrees.",
+        "page": 1
+       },
+       {
+        "text": "A guard at the entrance smells all who come near",
+        "lie": false,
+        "truth": "",
+        "quote": "Next she may stand at the entrance as a guard, checking the scent of every arrival.",
+        "page": 1
+       },
+       {
+        "text": "They shiver their muscles when cold nights are here",
+        "lie": false,
+        "truth": "",
+        "quote": "On cold nights bees shiver their flight muscles to make heat, and on hot days they fan their wings and spread water to cool the nest.",
+        "page": 1
+       },
+       {
+        "text": "And the youngest of workers fly out for the food",
+        "lie": true,
+        "truth": "Foraging is a worker's last job, not her first",
+        "quote": "Only in her last weeks does she leave the nest as a forager.",
+        "page": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "title": "The Waggle Dance",
+   "chapter": {
+    "text": "Chapter 2: The Waggle Dance\n\nWhen a forager finds a rich patch of flowers, she does not keep the news to herself. She flies home, walks onto the vertical comb in the dark hive and begins to dance. The biologist Karl von Frisch spent decades working out what the movements mean, and he shared a Nobel Prize for the answer in 1973.\n\nIf the flowers are close, the bee performs a round dance, running in small circles. It tells her sisters that food is near but gives little detail about where. If the flowers are far away, she switches to the waggle dance. She runs straight ahead while shaking her body from side to side, circles back to the start, and then repeats the run again and again.\n\nThe straight run carries two messages. Its length tells the distance, because a longer waggle means a longer flight. Its angle tells the direction. On the comb, straight up stands for the position of the sun. A run tilted sixty degrees to the right of vertical means that the food lies sixty degrees to the right of the sun. The dancer uses gravity in the dark as a stand-in for sunlight outside.\n\nA dance unfolds in a set order. First the scout returns with a full load of nectar. Next she offers a taste to the bees around her. Then she performs the waggle run on the comb. Her followers crowd close and touch her with their antennae. Finally the recruits fly out and search for the same scent.\n\nScent helps at the last step. Grains of pollen on the dancer and the smell of the nectar tell recruits which flower to look for once they arrive. The dance brings them to the right field, and the perfume leads them to the right blossom.\n\nThe code is not perfect. Because the sun moves across the sky, a dancer that stays inside for a long time must slowly shift her angle to keep the signal true. Remarkably, bees do this even when they cannot see the sun at all, using an internal clock.",
+    "pages": [
+     {
+      "number": 1,
+      "start": 0
+     },
+     {
+      "number": 2,
+      "start": 690
+     }
+    ],
+    "language": "en"
+   },
+   "knowledge": {
+    "summary": "Foragers tell the colony about food by dancing on the comb. The waggle run gives distance and direction, using gravity in place of the sun. Scent then guides recruits to the right flower.",
+    "concepts": [
+     {
+      "name": "angle",
+      "explanation": "The part of the run that tells direction.",
+      "quote": "Its angle tells the direction.",
+      "page": 2
+     },
+     {
+      "name": "scout",
+      "explanation": "A bee that returns with news of food.",
+      "quote": "First the scout returns with a full load of nectar.",
+      "page": 2
+     },
+     {
+      "name": "round",
+      "explanation": "The dance used when flowers are close.",
+      "quote": "If the flowers are close, the bee performs a round dance, running in small circles.",
+      "page": 1
+     },
+     {
+      "name": "scent",
+      "explanation": "The smell that leads recruits to a blossom.",
+      "quote": "Finally the recruits fly out and search for the same scent.",
+      "page": 2
+     },
+     {
+      "name": "field",
+      "explanation": "The area that the dance brings recruits to.",
+      "quote": "The dance brings them to the right field, and the perfume leads them to the right blossom.",
+      "page": 2
+     },
+     {
+      "name": "waggle",
+      "explanation": "The dance used when flowers are far away.",
+      "quote": "If the flowers are far away, she switches to the waggle dance.",
+      "page": 1
+     }
+    ],
+    "facts": [
+     {
+      "text": "When a forager finds a rich patch of flowers, she does not keep the news to herself.",
+      "quote": "When a forager finds a rich patch of flowers, she does not keep the news to herself.",
+      "page": 1,
+      "offset": 29
+     },
+     {
+      "text": "She flies home, walks onto the vertical comb in the dark hive and begins to dance.",
+      "quote": "She flies home, walks onto the vertical comb in the dark hive and begins to dance.",
+      "page": 1,
+      "offset": 114
+     },
+     {
+      "text": "The biologist Karl von Frisch spent decades working out what the movements mean, and he shared a Nobel Prize for the answer in 1973.",
+      "quote": "The biologist Karl von Frisch spent decades working out what the movements mean, and he shared a Nobel Prize for the answer in 1973.",
+      "page": 1,
+      "offset": 197
+     },
+     {
+      "text": "If the flowers are close, the bee performs a round dance, running in small circles.",
+      "quote": "If the flowers are close, the bee performs a round dance, running in small circles.",
+      "page": 1,
+      "offset": 331
+     },
+     {
+      "text": "It tells her sisters that food is near but gives little detail about where.",
+      "quote": "It tells her sisters that food is near but gives little detail about where.",
+      "page": 1,
+      "offset": 415
+     },
+     {
+      "text": "If the flowers are far away, she switches to the waggle dance.",
+      "quote": "If the flowers are far away, she switches to the waggle dance.",
+      "page": 1,
+      "offset": 491
+     },
+     {
+      "text": "She runs straight ahead while shaking her body from side to side, circles back to the start, and then repeats the run again and again.",
+      "quote": "She runs straight ahead while shaking her body from side to side, circles back to the start, and then repeats the run again and again.",
+      "page": 1,
+      "offset": 554
+     },
+     {
+      "text": "Its length tells the distance, because a longer waggle means a longer flight.",
+      "quote": "Its length tells the distance, because a longer waggle means a longer flight.",
+      "page": 2,
+      "offset": 729
+     },
+     {
+      "text": "On the comb, straight up stands for the position of the sun.",
+      "quote": "On the comb, straight up stands for the position of the sun.",
+      "page": 2,
+      "offset": 838
+     }
+    ],
+    "terms": [
+     {
+      "word": "ANGLE",
+      "definition": "The part of the run that tells direction",
+      "hint": "It is measured from straight up",
+      "quote": "Its angle tells the direction.",
+      "page": 2
+     },
+     {
+      "word": "SCOUT",
+      "definition": "A bee that returns with news of food",
+      "hint": "She starts the dance",
+      "quote": "First the scout returns with a full load of nectar.",
+      "page": 2
+     },
+     {
+      "word": "ROUND",
+      "definition": "The dance used when flowers are close",
+      "hint": "The bee runs in small circles",
+      "quote": "If the flowers are close, the bee performs a round dance, running in small circles.",
+      "page": 1
+     },
+     {
+      "word": "SCENT",
+      "definition": "The smell that leads recruits to a blossom",
+      "hint": "It helps at the last step",
+      "quote": "Finally the recruits fly out and search for the same scent.",
+      "page": 2
+     },
+     {
+      "word": "FIELD",
+      "definition": "The area that the dance brings recruits to",
+      "hint": "Perfume guides them from there",
+      "quote": "The dance brings them to the right field, and the perfume leads them to the right blossom.",
+      "page": 2
+     },
+     {
+      "word": "WAGGLE",
+      "definition": "The dance used when flowers are far away",
+      "hint": "The body shakes from side to side",
+      "quote": "If the flowers are far away, she switches to the waggle dance.",
+      "page": 1
+     },
+     {
+      "word": "NECTAR",
+      "definition": "The load a returning bee brings and shares",
+      "hint": "Bees taste it before following",
+      "quote": "First the scout returns with a full load of nectar.",
+      "page": 2
+     },
+     {
+      "word": "POLLEN",
+      "definition": "Grains carried on a dancer's body",
+      "hint": "It shows which flower to find",
+      "quote": "Grains of pollen on the dancer and the smell of the nectar tell recruits which flower to look for once they arrive.",
+      "page": 2
+     },
+     {
+      "word": "GRAVITY",
+      "definition": "The stand-in for sunlight inside the dark hive",
+      "hint": "It tells a bee which way is up",
+      "quote": "The dancer uses gravity in the dark as a stand-in for sunlight outside.",
+      "page": 2
+     },
+     {
+      "word": "VERTICAL",
+      "definition": "Straight up on the comb, standing for the sun",
+      "hint": "The line angles are compared with",
+      "quote": "She flies home, walks onto the vertical comb in the dark hive and begins to dance.",
+      "page": 1
+     },
+     {
+      "word": "DISTANCE",
+      "definition": "What the length of the straight run tells",
+      "hint": "A longer run means more of it",
+      "quote": "Its length tells the distance, because a longer waggle means a longer flight.",
+      "page": 2
+     },
+     {
+      "word": "DIRECTION",
+      "definition": "What the tilt of the straight run tells",
+      "hint": "It is given relative to the sun",
+      "quote": "Its angle tells the direction.",
+      "page": 2
+     },
+     {
+      "word": "ANTENNAE",
+      "definition": "What followers use to touch the dancer",
+      "hint": "They work well in the dark",
+      "quote": "Her followers crowd close and touch her with their antennae.",
+      "page": 2
+     },
+     {
+      "word": "RECRUITS",
+      "definition": "Bees that fly out after watching",
+      "hint": "They look for the same smell",
+      "quote": "Finally the recruits fly out and search for the same scent.",
+      "page": 2
+     },
+     {
+      "word": "CIRCLES",
+      "definition": "The path of the dance for nearby food",
+      "hint": "Small loops",
+      "quote": "If the flowers are close, the bee performs a round dance, running in small circles.",
+      "page": 1
+     },
+     {
+      "word": "FLOWERS",
+      "definition": "What a forager is excited to have found",
+      "hint": "They grow in rich patches",
+      "quote": "When a forager finds a rich patch of flowers, she does not keep the news to herself.",
+      "page": 1
+     },
+     {
+      "word": "CLOCK",
+      "definition": "The internal sense bees use to follow the sun",
+      "hint": "It works even without seeing the sky",
+      "quote": "Remarkably, bees do this even when they cannot see the sun at all, using an internal clock.",
+      "page": 2
+     }
+    ],
+    "questions": [
+     {
+      "question": "What does a bee do when she finds a rich patch of flowers?",
+      "correct": "She flies home and dances",
+      "distractors": [
+       "She calls to nearby bees",
+       "She waits for the others",
+       "She marks it with wax"
+      ],
+      "explanation": "A forager shares the news by dancing on the comb.",
+      "hint": "She does not keep it to herself.",
+      "conceptNote": "The news has to reach thousands of sisters in the dark.",
+      "difficulty": "easy",
+      "concept": "forager",
+      "quote": "She flies home, walks onto the vertical comb in the dark hive and begins to dance.",
+      "page": 1
+     },
+     {
+      "question": "Who worked out what the bees' dances mean?",
+      "correct": "Karl von Frisch",
+      "distractors": [
+       "Charles Darwin",
+       "Marie Curie",
+       "Gregor Mendel"
+      ],
+      "explanation": "He spent decades on the question and shared a Nobel Prize in 1973.",
+      "hint": "He shared a Nobel Prize for it.",
+      "conceptNote": "It took one scientist many years of patient watching.",
+      "difficulty": "medium",
+      "concept": "dance",
+      "quote": "The biologist Karl von Frisch spent decades working out what the movements mean, and he shared a Nobel Prize for the answer in 1973.",
+      "page": 1
+     },
+     {
+      "question": "What does a round dance tell the other bees?",
+      "correct": "Food is close by",
+      "distractors": [
+       "Food is very far away",
+       "A storm is coming",
+       "The queen is ready to lay"
+      ],
+      "explanation": "It says food is near, but gives little detail about where.",
+      "hint": "The bee stays in small circles.",
+      "conceptNote": "A short trip needs less detail than a long one.",
+      "difficulty": "easy",
+      "concept": "round",
+      "quote": "If the flowers are close, the bee performs a round dance, running in small circles.",
+      "page": 1
+     },
+     {
+      "question": "When does a bee use the waggle dance?",
+      "correct": "When the flowers are far away",
+      "distractors": [
+       "When the flowers are close",
+       "When the hive is too hot",
+       "When a stranger arrives"
+      ],
+      "explanation": "Distant flowers need a dance that gives both distance and direction.",
+      "hint": "It is the dance with more detail.",
+      "conceptNote": "The longer the trip, the more the others need to know.",
+      "difficulty": "easy",
+      "concept": "waggle",
+      "quote": "If the flowers are far away, she switches to the waggle dance.",
+      "page": 1
+     },
+     {
+      "question": "What does the length of the waggle run show?",
+      "correct": "How far the flight is",
+      "distractors": [
+       "How sweet the nectar is",
+       "How many bees should go",
+       "Which way to turn"
+      ],
+      "explanation": "A longer waggle means a longer flight.",
+      "hint": "Longer means longer.",
+      "conceptNote": "The straight run holds two messages. This is about its size.",
+      "difficulty": "medium",
+      "concept": "waggle",
+      "quote": "Its length tells the distance, because a longer waggle means a longer flight.",
+      "page": 2
+     },
+     {
+      "question": "What does the angle of the waggle run show?",
+      "correct": "The direction of the food",
+      "distractors": [
+       "The distance to the food",
+       "The height of the flowers",
+       "The age of the dancer"
+      ],
+      "explanation": "The angle from straight up matches the angle from the sun.",
+      "hint": "It is measured from straight up.",
+      "conceptNote": "The straight run holds two messages. This is about which way it points.",
+      "difficulty": "medium",
+      "concept": "angle",
+      "quote": "Its angle tells the direction.",
+      "page": 2
+     },
+     {
+      "question": "On the comb, what does straight up stand for?",
+      "correct": "The position of the sun",
+      "distractors": [
+       "The hive entrance",
+       "The nearest flower",
+       "North"
+      ],
+      "explanation": "A run straight up means fly toward the sun.",
+      "hint": "Look at the sky.",
+      "conceptNote": "Inside the dark hive, up has to stand in for something outside.",
+      "difficulty": "hard",
+      "concept": "angle",
+      "quote": "On the comb, straight up stands for the position of the sun.",
+      "page": 2
+     },
+     {
+      "question": "What does a dancer use in the dark in place of sunlight?",
+      "correct": "Gravity",
+      "distractors": [
+       "The queen's scent",
+       "The warmth of the brood",
+       "Moonlight"
+      ],
+      "explanation": "Gravity tells her which way is up, so it can stand in for the sun.",
+      "hint": "It pulls everything down.",
+      "conceptNote": "She needs something that works without any light.",
+      "difficulty": "hard",
+      "concept": "gravity",
+      "quote": "The dancer uses gravity in the dark as a stand-in for sunlight outside.",
+      "page": 2
+     },
+     {
+      "question": "What does the scout do just after she returns?",
+      "correct": "She offers a taste of nectar",
+      "distractors": [
+       "She sleeps for an hour",
+       "She builds a new cell",
+       "She chases away the others"
+      ],
+      "explanation": "She returns loaded with nectar, and the bees around her taste it before the dance.",
+      "hint": "It comes before the dance.",
+      "conceptNote": "The others learn something with their tongues first.",
+      "difficulty": "medium",
+      "concept": "nectar",
+      "quote": "Next she offers a taste to the bees around her.",
+      "page": 2
+     },
+     {
+      "question": "How do followers sense the dance in the dark?",
+      "correct": "They touch the dancer with their antennae",
+      "distractors": [
+       "They watch her shadow",
+       "They count her wing beats",
+       "They wait for her to call"
+      ],
+      "explanation": "They crowd close and feel her movements.",
+      "hint": "It works by touch.",
+      "conceptNote": "With no light, the bees need another sense.",
+      "difficulty": "hard",
+      "concept": "dance",
+      "quote": "Her followers crowd close and touch her with their antennae.",
+      "page": 2
+     },
+     {
+      "question": "What helps recruits pick the right flower when they arrive?",
+      "correct": "The scent they learned from the dancer",
+      "distractors": [
+       "The colour of the dancer",
+       "The shape of the comb",
+       "A trail of wax"
+      ],
+      "explanation": "Pollen and nectar on the dancer carry the smell of the flower.",
+      "hint": "The dance gets them to the field. This does the rest.",
+      "conceptNote": "Direction and distance only bring them close.",
+      "difficulty": "medium",
+      "concept": "scent",
+      "quote": "Grains of pollen on the dancer and the smell of the nectar tell recruits which flower to look for once they arrive.",
+      "page": 2
+     },
+     {
+      "question": "Why must a dancer slowly shift her angle over time?",
+      "correct": "The sun moves across the sky",
+      "distractors": [
+       "She gets tired",
+       "The comb melts",
+       "The flowers close"
+      ],
+      "explanation": "If the sun has moved, the same angle would point the wrong way.",
+      "hint": "Something outside does not stay still.",
+      "conceptNote": "Her signal is measured from something that moves all day.",
+      "difficulty": "expert",
+      "concept": "angle",
+      "quote": "Because the sun moves across the sky, a dancer that stays inside for a long time must slowly shift her angle to keep the signal true.",
+      "page": 2
+     },
+     {
+      "question": "How do bees keep the angle right when they can't see the sun?",
+      "correct": "With an internal clock",
+      "distractors": [
+       "By asking the guards",
+       "By flying out to look",
+       "By following the queen"
+      ],
+      "explanation": "Bees sense the passing of time and correct for the sun's movement.",
+      "hint": "It is inside every bee.",
+      "conceptNote": "To know where the sun must be, you need to know the time.",
+      "difficulty": "expert",
+      "concept": "dance",
+      "quote": "Remarkably, bees do this even when they cannot see the sun at all, using an internal clock.",
+      "page": 2
+     }
+    ],
+    "pairs": [
+     {
+      "left": "angle",
+      "right": "The part of the run that tells direction",
+      "kind": "Word and meaning",
+      "quote": "Its angle tells the direction.",
+      "page": 2
+     },
+     {
+      "left": "scout",
+      "right": "A bee that returns with news of food",
+      "kind": "Word and meaning",
+      "quote": "First the scout returns with a full load of nectar.",
+      "page": 2
+     },
+     {
+      "left": "round",
+      "right": "The dance used when flowers are close",
+      "kind": "Word and meaning",
+      "quote": "If the flowers are close, the bee performs a round dance, running in small circles.",
+      "page": 1
+     },
+     {
+      "left": "scent",
+      "right": "The smell that leads recruits to a blossom",
+      "kind": "Word and meaning",
+      "quote": "Finally the recruits fly out and search for the same scent.",
+      "page": 2
+     },
+     {
+      "left": "field",
+      "right": "The area that the dance brings recruits to",
+      "kind": "Word and meaning",
+      "quote": "The dance brings them to the right field, and the perfume leads them to the right blossom.",
+      "page": 2
+     },
+     {
+      "left": "waggle",
+      "right": "The dance used when flowers are far away",
+      "kind": "Word and meaning",
+      "quote": "If the flowers are far away, she switches to the waggle dance.",
+      "page": 1
+     },
+     {
+      "left": "nectar",
+      "right": "The load a returning bee brings and shares",
+      "kind": "Word and meaning",
+      "quote": "First the scout returns with a full load of nectar.",
+      "page": 2
+     },
+     {
+      "left": "pollen",
+      "right": "Grains carried on a dancer's body",
+      "kind": "Word and meaning",
+      "quote": "Grains of pollen on the dancer and the smell of the nectar tell recruits which flower to look for once they arrive.",
+      "page": 2
+     },
+     {
+      "left": "gravity",
+      "right": "The stand-in for sunlight inside the dark hive",
+      "kind": "Word and meaning",
+      "quote": "The dancer uses gravity in the dark as a stand-in for sunlight outside.",
+      "page": 2
+     },
+     {
+      "left": "vertical",
+      "right": "Straight up on the comb, standing for the sun",
+      "kind": "Word and meaning",
+      "quote": "She flies home, walks onto the vertical comb in the dark hive and begins to dance.",
+      "page": 1
+     },
+     {
+      "left": "distance",
+      "right": "What the length of the straight run tells",
+      "kind": "Word and meaning",
+      "quote": "Its length tells the distance, because a longer waggle means a longer flight.",
+      "page": 2
+     }
+    ],
+    "sequences": [
+     {
+      "title": "How a dance recruits other bees",
+      "items": [
+       "The scout returns with nectar",
+       "She offers a taste to nearby bees",
+       "She performs the waggle run",
+       "Followers touch her with their antennae",
+       "Recruits fly out to search"
+      ],
+      "explanation": "Each step has to happen before the next one can.",
+      "quote": "First the scout returns with a full load of nectar",
+      "page": 2
+     }
+    ],
+    "connections": [
+     {
+      "groups": [
+       {
+        "category": "What the run tells",
+        "words": [
+         "distance",
+         "direction",
+         "length",
+         "angle"
+        ],
+        "explanation": "All of these belong to: what the run tells."
+       },
+       {
+        "category": "Clues to the right flower",
+        "words": [
+         "pollen",
+         "smell",
+         "perfume",
+         "taste"
+        ],
+        "explanation": "All of these belong to: clues to the right flower."
+       },
+       {
+        "category": "Bees in the story",
+        "words": [
+         "scout",
+         "dancer",
+         "followers",
+         "recruits"
+        ],
+        "explanation": "All of these belong to: bees in the story."
+       },
+       {
+        "category": "Finding which way is up or out",
+        "words": [
+         "sun",
+         "gravity",
+         "vertical",
+         "clock"
+        ],
+        "explanation": "All of these belong to: finding which way is up or out."
+       }
+      ]
+     }
+    ],
+    "raps": [
+     {
+      "title": "Hive Mind",
+      "bars": [
+       {
+        "setup": "Lean to the right and the message will dangle",
+        "punch": "the way to the flowers is told by the",
+        "word": "ANGLE",
+        "quote": "Its angle tells the direction.",
+        "page": 2
+       },
+       {
+        "setup": "The hive is so dark there is no sun to see",
+        "punch": "she runs straight up with the help of",
+        "word": "GRAVITY",
+        "quote": "The dancer uses gravity in the dark as a stand-in for sunlight outside.",
+        "page": 2
+       },
+       {
+        "setup": "The field has been found but which bloom was it meant",
+        "punch": "the last little clue is the flower's own",
+        "word": "SCENT",
+        "quote": "Finally the recruits fly out and search for the same scent.",
+        "page": 2
+       },
+       {
+        "setup": "She flew home with nectar and danced it about",
+        "punch": "the bee with the news is the one they call",
+        "word": "SCOUT",
+        "quote": "First the scout returns with a full load of nectar.",
+        "page": 2
+       }
+      ]
+     }
+    ],
+    "riddles": [
+     {
+      "word": "ANGLE",
+      "clue": "The part of the run that tells direction. What am I?",
+      "hinglish": "Socho aur bolo: the part of the run that tells direction. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Its angle tells the direction.",
+      "page": 2
+     },
+     {
+      "word": "ROUND",
+      "clue": "The dance used when flowers are close. What am I?",
+      "hinglish": "Socho aur bolo: the dance used when flowers are close. Yeh kya hai?",
+      "aliases": [],
+      "quote": "If the flowers are close, the bee performs a round dance, running in small circles.",
+      "page": 1
+     },
+     {
+      "word": "SCENT",
+      "clue": "The smell that leads recruits to a blossom. What am I?",
+      "hinglish": "Socho aur bolo: the smell that leads recruits to a blossom. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Finally the recruits fly out and search for the same scent.",
+      "page": 2
+     },
+     {
+      "word": "FIELD",
+      "clue": "The area that the dance brings recruits to. What am I?",
+      "hinglish": "Socho aur bolo: the area that the dance brings recruits to. Yeh kya hai?",
+      "aliases": [],
+      "quote": "The dance brings them to the right field, and the perfume leads them to the right blossom.",
+      "page": 2
+     },
+     {
+      "word": "WAGGLE",
+      "clue": "The dance used when flowers are far away. What am I?",
+      "hinglish": "Socho aur bolo: the dance used when flowers are far away. Yeh kya hai?",
+      "aliases": [],
+      "quote": "If the flowers are far away, she switches to the waggle dance.",
+      "page": 1
+     },
+     {
+      "word": "NECTAR",
+      "clue": "The load a returning bee brings and shares. What am I?",
+      "hinglish": "Socho aur bolo: the load a returning bee brings and shares. Yeh kya hai?",
+      "aliases": [],
+      "quote": "First the scout returns with a full load of nectar.",
+      "page": 2
+     },
+     {
+      "word": "POLLEN",
+      "clue": "Grains carried on a dancer's body. What am I?",
+      "hinglish": "Socho aur bolo: grains carried on a dancer's body. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Grains of pollen on the dancer and the smell of the nectar tell recruits which flower to look for once they arrive.",
+      "page": 2
+     },
+     {
+      "word": "GRAVITY",
+      "clue": "The stand-in for sunlight inside the dark hive. What am I?",
+      "hinglish": "Socho aur bolo: the stand-in for sunlight inside the dark hive. Yeh kya hai?",
+      "aliases": [],
+      "quote": "The dancer uses gravity in the dark as a stand-in for sunlight outside.",
+      "page": 2
+     },
+     {
+      "word": "VERTICAL",
+      "clue": "Straight up on the comb, standing for the sun. What am I?",
+      "hinglish": "Socho aur bolo: straight up on the comb, standing for the sun. Yeh kya hai?",
+      "aliases": [],
+      "quote": "She flies home, walks onto the vertical comb in the dark hive and begins to dance.",
+      "page": 1
+     },
+     {
+      "word": "DISTANCE",
+      "clue": "What the length of the straight run tells. What am I?",
+      "hinglish": "Socho aur bolo: what the length of the straight run tells. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Its length tells the distance, because a longer waggle means a longer flight.",
+      "page": 2
+     },
+     {
+      "word": "DIRECTION",
+      "clue": "What the tilt of the straight run tells. What am I?",
+      "hinglish": "Socho aur bolo: what the tilt of the straight run tells. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Its angle tells the direction.",
+      "page": 2
+     },
+     {
+      "word": "ANTENNAE",
+      "clue": "What followers use to touch the dancer. What am I?",
+      "hinglish": "Socho aur bolo: what followers use to touch the dancer. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Her followers crowd close and touch her with their antennae.",
+      "page": 2
+     },
+     {
+      "word": "RECRUITS",
+      "clue": "Bees that fly out after watching. What am I?",
+      "hinglish": "Socho aur bolo: bees that fly out after watching. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Finally the recruits fly out and search for the same scent.",
+      "page": 2
+     },
+     {
+      "word": "CIRCLES",
+      "clue": "The path of the dance for nearby food. What am I?",
+      "hinglish": "Socho aur bolo: the path of the dance for nearby food. Yeh kya hai?",
+      "aliases": [],
+      "quote": "If the flowers are close, the bee performs a round dance, running in small circles.",
+      "page": 1
+     },
+     {
+      "word": "FLOWERS",
+      "clue": "What a forager is excited to have found. What am I?",
+      "hinglish": "Socho aur bolo: what a forager is excited to have found. Yeh kya hai?",
+      "aliases": [],
+      "quote": "When a forager finds a rich patch of flowers, she does not keep the news to herself.",
+      "page": 1
+     },
+     {
+      "word": "CLOCK",
+      "clue": "The internal sense bees use to follow the sun. What am I?",
+      "hinglish": "Socho aur bolo: the internal sense bees use to follow the sun. Yeh kya hai?",
+      "aliases": [],
+      "quote": "Remarkably, bees do this even when they cannot see the sun at all, using an internal clock.",
+      "page": 2
+     }
+    ],
+    "stories": [
+     {
+      "title": "The Ballad of the Hive",
+      "lines": [
+       {
+        "text": "A forager comes home with news she must tell",
+        "lie": false,
+        "truth": "",
+        "quote": "When a forager finds a rich patch of flowers, she does not keep the news to herself.",
+        "page": 1
+       },
+       {
+        "text": "She dances on comb in the dark of the cell",
+        "lie": false,
+        "truth": "",
+        "quote": "She flies home, walks onto the vertical comb in the dark hive and begins to dance.",
+        "page": 1
+       },
+       {
+        "text": "For flowers nearby it's a round dance she'll run",
+        "lie": false,
+        "truth": "",
+        "quote": "If the flowers are close, the bee performs a round dance, running in small circles.",
+        "page": 1
+       },
+       {
+        "text": "The length of the waggle says how warm is the sun",
+        "lie": true,
+        "truth": "The length of the run tells the distance",
+        "quote": "Its length tells the distance, because a longer waggle means a longer flight.",
+        "page": 2
+       },
+       {
+        "text": "Her angle gives bearing, compared with the sun",
+        "lie": false,
+        "truth": "",
+        "quote": "Its angle tells the direction.",
+        "page": 2
+       },
+       {
+        "text": "Von Frisch won a Nobel in seventy-three",
+        "lie": false,
+        "truth": "",
+        "quote": "The biologist Karl von Frisch spent decades working out what the movements mean, and he shared a Nobel Prize for the answer in 1973.",
+        "page": 1
+       },
+       {
+        "text": "The followers watch from the branch of a tree",
+        "lie": true,
+        "truth": "Followers crowd close and touch the dancer in the hive",
+        "quote": "Her followers crowd close and touch her with their antennae.",
+        "page": 2
+       },
+       {
+        "text": "And scent leads them on to the flower at last",
+        "lie": false,
+        "truth": "",
+        "quote": "Grains of pollen on the dancer and the smell of the nectar tell recruits which flower to look for once they arrive.",
+        "page": 2
+       },
+       {
+        "text": "But they stop when the sun can't be seen in the sky",
+        "lie": true,
+        "truth": "Bees keep dancing correctly using an internal clock",
+        "quote": "Remarkably, bees do this even when they cannot see the sun at all, using an internal clock.",
+        "page": 2
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

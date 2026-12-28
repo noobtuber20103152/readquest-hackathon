@@ -1,19 +1,45 @@
+import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from "react-native";
 import type { GameType } from "./types";
 
-export const color = {
-  page: "#EDF5F8",
-  card: "#FFFFFF",
-  ink: "#1B2A4A",
-  soft: "#52617F",
-  line: "#CFDEE6",
-  ribbon: "#D61F4B",
-  ribbonPale: "#FBE1E8",
-  gold: "#FFB81C",
-  goldPale: "#FFF1CC",
-  leaf: "#137A50",
-  leafPale: "#D8F1E5",
-  sky: "#C4E4F1",
-} as const;
+const light = {
+  page: "#EDF5F8", card: "#FFFFFF", ink: "#1B2A4A", soft: "#52617F", line: "#CFDEE6",
+  ribbon: "#D61F4B", ribbonPale: "#FBE1E8", gold: "#FFB81C", goldPale: "#FFF1CC", leaf: "#137A50", leafPale: "#D8F1E5", sky: "#C4E4F1",
+  /** Text on top of `ink`, of `gold` and of `leaf`. */
+  onInk: "#FFFFFF", onGold: "#1B2A4A", onLeaf: "#FFFFFF",
+  /** The panel that songs and stories are performed on. White text goes on it in both themes. */
+  stage: "#1B2A4A",
+  board: "#1B2A4A", key: "#D5E3EA", edge: "#A9BECB", faint: "#E4EEF3", road: "#FFFFFF", plum: "#A3307F",
+  /** Strokes under the letters of a word search. */
+  found: "#A9DDBE", drawing: "#7CC6E8", hint: "#FFB81C",
+};
+export type Palette = Record<keyof typeof light, string>;
+const dark: Palette = {
+  page: "#111724", card: "#1C2536", ink: "#E6ECF7", soft: "#A4B1CA", line: "#34415C",
+  ribbon: "#EB4A71", ribbonPale: "#4B2032", gold: "#FFB81C", goldPale: "#473A16", leaf: "#4CC38A", leafPale: "#173D2D", sky: "#15263A",
+  onInk: "#111724", onGold: "#1B2A4A", onLeaf: "#0D1B14",
+  stage: "#26334F", board: "#55657F", key: "#2C3850", edge: "#51617F", faint: "#222D41", road: "#2D3B55", plum: "#F08AD0",
+  found: "#2A6B4B", drawing: "#2D6E93", hint: "#80620E",
+};
+
+/** The colours in use. They change in place when the theme does, so read them while rendering, never once at the top of a file. */
+export const color: Palette = { ...light };
+let version = 0;
+export const isDark = () => color.page === dark.page;
+export function applyTheme(night: boolean) {
+  Object.assign(color, night ? dark : light);
+  version++;
+}
+/** Styles that follow the theme. Used in place of `StyleSheet.create`, which would keep the first theme's colours. */
+export function themed<S extends Record<string, ViewStyle | TextStyle | ImageStyle>>(make: () => S): S {
+  let made = {} as S;
+  let from = -1;
+  return new Proxy({} as S, {
+    get(_, key) {
+      if (from !== version) [made, from] = [StyleSheet.create(make()) as S, version];
+      return made[key as keyof S];
+    },
+  });
+}
 
 export const font = {
   display: "Baloo2_700Bold",

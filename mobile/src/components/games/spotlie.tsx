@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useBand } from "@/lib/band";
 import { bad, good } from "@/lib/haptics";
-import { color, font } from "@/lib/theme";
+import { t } from "@/lib/i18n";
+import { color, font, themed } from "@/lib/theme";
 import type { GameProps, Views } from "@/lib/types";
 import { Icon, T } from "../ui";
 import { Chances, Lyrics, Ready, Stage, Streak, Verdict } from "./stage";
@@ -77,12 +78,12 @@ export function SpotTheLie({ view, finished, play, gameId, sessionId }: GameProp
   if (finished && !judged) {
     return (
       <View style={{ gap: 14 }}>
-        <T kind="heading" style={{ textAlign: "center" }}>You caught {view.caught} of {view.lies} lies</T>
+        <T kind="heading" style={{ textAlign: "center" }}>{t("You caught {n} of {of} lies", { n: view.caught, of: view.lies })}</T>
         <Stage>
           {view.lines.map((l, i) => (
             <View key={i} style={{ alignSelf: "stretch" }}>
               <Text style={[st.past, { color: l.truth ? "#FF9DB3" : "#FFFFFF" }, l.truth && { textDecorationLine: "line-through" }]}>{l.text}</Text>
-              {l.truth ? <Text style={[st.past, { color: color.gold }]}>{l.mark === "caught" ? "Caught. " : "Missed. "}{l.truth}</Text> : null}
+              {l.truth ? <Text style={[st.past, { color: color.gold }]}>{l.mark === "caught" ? t("Caught.") : t("Missed.")} {l.truth}</Text> : null}
             </View>
           ))}
         </Stage>
@@ -92,13 +93,13 @@ export function SpotTheLie({ view, finished, play, gameId, sessionId }: GameProp
   if (phase === "ready") {
     return (
       <Ready icon="alarm-light-outline" title={view.title} resume={started} onStart={begin}
-        steps={[`Listen to the story of this chapter. ${view.lies} of its lines are lies.`, "Hit the buzzer the moment you hear one.", "Catch lies in a row for a bigger bonus. Three wrong buzzes end the game."]} />
+        steps={[t("Listen to the story of this chapter. {n} of its lines are lies.", { n: view.lies }), "Hit the buzzer the moment you hear one.", "Catch lies in a row for a bigger bonus. Three wrong buzzes end the game."]} />
     );
   }
   return (
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <T kind="small">{view.caught} of {view.lies} lies caught</T>
+        <T kind="small">{t("{n} of {of} lies caught", { n: view.caught, of: view.lies })}</T>
         <Streak count={view.streak} />
         <Chances left={view.chancesLeft} of={3} />
       </View>
@@ -112,17 +113,17 @@ export function SpotTheLie({ view, finished, play, gameId, sessionId }: GameProp
       </Stage>
       <View style={{ minHeight: 60 }}>
         {judged === "checking" ? <Verdict tone="wait" title="Checking" /> : judged ? <Verdict tone={judged.correct ? "good" : "bad"} title={judged.correct ? "Caught it!" : "That one was true"}>{judged.truth}</Verdict>
-          : phase === "last" ? <T kind="strong" style={{ textAlign: "center" }}>Last chance to buzz</T> : null}
+          : phase === "last" ? <T kind="strong" style={{ textAlign: "center" }}>{t("Last chance to buzz")}</T> : null}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Buzz: that's a lie" accessibilityState={{ disabled: !!judged }} disabled={!!judged} onPressIn={buzz} onAccessibilityTap={buzz}
+      <Pressable accessibilityRole="button" accessibilityLabel={t("Buzz: that's a lie")} accessibilityState={{ disabled: !!judged }} disabled={!!judged} onPressIn={buzz} onAccessibilityTap={buzz}
         style={({ pressed }) => [st.buzzer, pressed && { transform: [{ translateY: 6 }], borderBottomWidth: 4 }, !!judged && { opacity: 0.5 }]}>
-        <Icon name="alarm-light" size={44} tint="#FFFFFF" /><T kind="heading" style={{ color: "#FFFFFF" }}>That&apos;s a lie!</T>
+        <Icon name="alarm-light" size={44} tint="#FFFFFF" /><T kind="heading" style={{ color: "#FFFFFF" }}>{t("That's a lie!")}</T>
       </Pressable>
     </View>
   );
 }
-const st = StyleSheet.create({
+const st = themed(() => ({
   scroll: { alignSelf: "stretch", minHeight: 240, justifyContent: "flex-end", gap: 10 },
   past: { fontFamily: font.strong, fontSize: 16, lineHeight: 23, textAlign: "center" },
   buzzer: { alignSelf: "center", width: 176, height: 176, borderRadius: 88, backgroundColor: color.ribbon, borderBottomWidth: 10, borderBottomColor: "#A3123A", alignItems: "center", justifyContent: "center", gap: 2 },
-});
+}));

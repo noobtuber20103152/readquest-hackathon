@@ -1,6 +1,6 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import { api, ApiFailure } from "./api";
-import type { Analytics, AudioLanguages, Audiobook, ChapterDetail, ChapterItem, ChapterText, Dashboard, Doc, GameQueue } from "./types";
+import type { Analytics, AudioLanguages, AudioScript, Audiobook, ChapterDetail, ChapterItem, ChapterText, Dashboard, Doc, GameQueue } from "./types";
 
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, retry: (count, e) => count < 2 && !(e instanceof ApiFailure && e.status >= 400 && e.status < 500) } },
@@ -41,5 +41,11 @@ export const useAudiobook = (id: string, language: string) =>
     queryKey: ["audio", id, language], staleTime: Infinity, queryFn: () => api<Audiobook>("POST", `/chapters/${id}/audiobook`, { language }),
     refetchInterval: (q) => (["queued", "generating"].includes(q.state.data?.generationStatus ?? "") ? 3000 : false),
   });
+export const useAudioScript = (audiobookId: string) => useQuery({ queryKey: ["audio", audiobookId.split("-").slice(0, 2).join("-"), "script", audiobookId], staleTime: Infinity, queryFn: get<AudioScript>(`/audiobooks/${audiobookId}/script`) });
+/** A book is read, heard and played in one language, so a new one makes all of that out of date. */
+export const bookLanguageChanged = () => {
+  queryClient.removeQueries({ predicate: (q) => ["text", "audio"].includes(String(q.queryKey[0])) });
+  refreshProgress();
+};
 /** Everything that can change when a game ends. */
 export const refreshProgress = () => queryClient.invalidateQueries({ predicate: (q) => !["text", "audio"].includes(String(q.queryKey[0])) });

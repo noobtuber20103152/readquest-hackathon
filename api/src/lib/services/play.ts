@@ -18,8 +18,7 @@ import { chapterIdFor, chapterRef, documentIdOf, documentRef, gameIdFor, gameRef
 import { files, readJson } from "../storage";
 import { z } from "zod";
 import { searchChunks } from "../vectors";
-import { newProgress } from "./pipeline";
-import { availableGames, requireUnlocked } from "./progress";
+import { availableGames, newProgress, percentDone, requireUnlocked, winsNeeded } from "./progress";
 import { ensureTranslated, nameOf } from "./translations";
 
 export const asQueue = (d: FirebaseFirestore.DocumentData): GameQueue => ({
@@ -187,7 +186,7 @@ export async function completeGame({ uid, timezone }: Caller, gameId: string, se
     const doc = dSnap.data();
     if (!me || !progress || !chapter || !doc) throw notFound("That chapter");
     const nextId = chapterIdFor(documentId, chapter.chapterNumber + 1);
-    const nextSnap = chapter.chapterNumber < doc.totalChapters ? await tx.get(progressRef(uid, nextId)) : null;
+    const [nextSnap, nextChapter] = chapter.chapterNumber < doc.totalChapters ? await tx.getAll(progressRef(uid, nextId), chapterRef(uid, nextId)) : [];
 
     const now = Timestamp.now();
     const content = JSON.parse(s.content);
@@ -209,7 +208,7 @@ export async function completeGame({ uid, timezone }: Caller, gameId: string, se
     if (result.won) {
       const completed = firstWin ? [...done, gameType] : done;
       const perfect = result.perfect ? [...new Set([...progress.perfectGameTypes, gameType])] : progress.perfectGameTypes;
-      chapterCompleted = progress.chapterStatus !== "completed" && available.every((t) => completed.includes(t));
+      chapterCompleted = progress.chapterStatus !== "completed" && completed.length >= winsNeeded(available.length);
       if (available.every((t) => perfect.includes(t)) && !progress.perfectChapter) totals.perfectChapters++;
       if (chapterCompleted) {
         awards.push({ label: "Chapter complete", xp: XP.chapter });
@@ -219,7 +218,8 @@ export async function completeGame({ uid, timezone }: Caller, gameId: string, se
           awards.push({ label: "Book complete", xp: XP.book });
           totals.booksCompleted++;
         }
-        if (nextSnap && !nextSnap.exists) {
+        // A chapter that is still being made opens as soon as it's ready.
+        if (nextSnap && !nextSnap.exists && nextChapter.data()?.processingStatus === "ready") {
           unlocked.chapterId = nextId;
           tx.set(progressRef(uid, nextId), newProgress(documentId, nextId));
         }
@@ -228,7 +228,7 @@ export async function completeGame({ uid, timezone }: Caller, gameId: string, se
         completedGameTypes: completed, perfectGameTypes: perfect, totalGamesCompleted: completed.length,
         perfectChapter: available.every((t) => perfect.includes(t)),
         chapterStatus: chapterCompleted || progress.chapterStatus === "completed" ? "completed" : "in_progress",
-        completionPercentage: Math.min(100, Math.round((completed.length / Math.max(1, available.length)) * 100)), updatedAt: now,
+        completionPercentage: percentDone(completed.length, available.length), updatedAt: now,
       });
       const queue = advance(qSnap.exists ? asQueue(qSnap.data()!) : newCycle(null), gameType, available);
       tx.set(queueRef(uid, chapterId), { ...queue, documentId, chapterId, currentIndex: queue.done.length, updatedAt: now });
@@ -292,6 +292,7 @@ export async function completeGame({ uid, timezone }: Caller, gameId: string, se
       awards, xpEarned, totalXP, level, leveledUp: level > me.currentLevel, replay: done.includes(gameType),
       achievements: earned.map(({ id, title, description }) => ({ id, title, description })),
       chapterCompleted, bookCompleted, unlockedChapterId: unlocked.chapterId,
+      wins: result.won && firstWin ? done.length + 1 : done.length, winsNeeded: winsNeeded(available.length), chapterTitle: chapter.title, documentTitle: doc.title,
     };
     tx.update(sessionRef(uid, sessionId), {
       status: "completed", completedAt: now, score: outcome.score, accuracy, hintsUsed: result.hintsUsed, xpEarned, seconds, won: result.won, outcome: JSON.stringify(outcome),

@@ -4,7 +4,7 @@ import { GAME_TYPES, type GameType } from "../games/types";
 import { LANGUAGES } from "../languages";
 import { chapterRef, documentRef, gameIdFor, progressRef, translatedIdFor } from "../paths";
 import { files, readJson } from "../storage";
-import { gamesOf, type ChapterStatus } from "./progress";
+import { availableGames, gamesOf, percentDone, starsFor, winsNeeded, type ChapterStatus } from "./progress";
 import { ensureTranslated, type Translation } from "./translations";
 
 export async function chapterDetail(uid: string, chapterId: string) {
@@ -12,17 +12,22 @@ export async function chapterDetail(uid: string, chapterId: string) {
   if (p) await ensureTranslated(uid, chapterId);
   const c = (await chapterRef(uid, chapterId).get()).data();
   if (!c) throw notFound("That chapter");
-  const original = (await documentRef(uid, c.documentId).get()).data()!.language as string;
+  const doc = (await documentRef(uid, c.documentId).get()).data()!;
+  const original = doc.language as string;
   const done: GameType[] = p?.completedGameTypes ?? [];
   const translations = (c.translations ?? {}) as Record<string, Translation | undefined>;
   const current = (c.gameLanguage as string | null | undefined) ?? original;
   const chosen = current === original ? undefined : translations[current];
   const rewritten = p && chosen?.status === "ready" ? await readJson<ChapterKnowledge>(files.knowledge(uid, c.documentId, translatedIdFor(chapterId, current))) : null;
   const games = gamesOf(c);
+  const playable = availableGames(c);
   return {
     id: chapterId, documentId: c.documentId, chapterNumber: c.chapterNumber, title: (rewritten && chosen?.title) || c.title, startPage: c.startPage, endPage: c.endPage,
     estimatedReadingTime: c.estimatedReadingTime, processingStatus: c.processingStatus, audiobookStatus: c.audiobookStatus, regenerating: !!c.regenerating,
-    status: (p?.chapterStatus ?? "locked") as ChapterStatus, completionPercentage: p?.completionPercentage ?? 0,
+    status: (p?.chapterStatus ?? "locked") as ChapterStatus, completionPercentage: p?.chapterStatus === "completed" ? 100 : percentDone(done.length, playable.length),
+    documentTitle: doc.title as string, gamesNeeded: winsNeeded(playable.length || GAME_TYPES.length), wins: done.length, stars: starsFor(p, playable),
+    /** How far the reader got in the text, from 0 to 100, or null before they open it. */
+    readPercent: (p?.readPercent ?? null) as number | null,
     // A locked chapter shows its title only.
     summary: p ? rewritten?.summary || c.summary : null,
     keyConcepts: !p ? [] : rewritten?.concepts.length ? rewritten.concepts.map(({ name, explanation, page }) => ({ name, explanation, page: c.startPage ? page : null })) : c.keyConcepts,

@@ -38,7 +38,7 @@ export default function Home() {
             <ol className={s.stops}>
               <li className={s.stop}><b aria-hidden="true">1</b><h3>Add a book</h3><p>Choose a PDF, Word or text file, or take photos of the pages. ReadQuest finds the chapters.</p></li>
               <li className={s.stop}><b aria-hidden="true">2</b><h3>Read it or listen</h3><p>Open the chapter as text, or have it read aloud. A summary and the key ideas are there too.</p></li>
-              <li className={s.stop}><b aria-hidden="true">3</b><h3>Win its games</h3><p>Finish a chapter’s games to unlock the next one on your map. You earn XP for every win.</p></li>
+              <li className={s.stop}><b aria-hidden="true">3</b><h3>Win its games</h3><p>Win five games to open the next chapter on your map. Win the rest for stars. You earn XP for every win.</p></li>
             </ol>
           </div>
         </section>

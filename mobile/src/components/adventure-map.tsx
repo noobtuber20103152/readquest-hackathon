@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { AccessibilityInfo, Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { color, font } from "@/lib/theme";
+import { t } from "@/lib/i18n";
+import { color, font, themed } from "@/lib/theme";
 import type { ChapterItem } from "@/lib/types";
 import { Icon, T } from "./ui";
 
@@ -31,7 +32,7 @@ export function AdventureMap({ chapters }: { chapters: ChapterItem[] }) {
       {width ? (
         <View style={{ height }}>
           <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Path d={path(chapters.length - 1)} stroke="#FFFFFF" strokeWidth={26} strokeLinecap="round" fill="none" />
+            <Path d={path(chapters.length - 1)} stroke={color.road} strokeWidth={26} strokeLinecap="round" fill="none" />
             {reach > 0 ? <Path d={path(reach)} stroke={color.ribbon} strokeWidth={26} strokeLinecap="round" fill="none" /> : null}
             {reach > 0 ? <Path d={path(reach)} stroke="#FFFFFF" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="7 7" fill="none" /> : null}
           </Svg>
@@ -65,28 +66,28 @@ function Node({ chapter: c, current, x, y, width }: { chapter: ChapterItem; curr
   // The label goes on whichever side has more room.
   const left = x > width / 2;
   const room = (left ? x : width - x) - NODE / 2 - 24;
-  const state = locked ? "Locked. Finish the previous chapter first." : done ? `Completed, ${c.stars} of 3 stars` : `${c.completedGames.length} of ${c.totalGames} games done`;
+  const state = locked ? t("Locked. Finish the previous chapter first.") : done ? `${t("Completed")}, ${t("{n} of 3 stars", { n: c.stars })}` : t("{n} of {of} wins", { n: Math.min(c.completedGames.length, c.gamesNeeded), of: c.gamesNeeded });
   return (
     <>
       {current ? <Animated.View pointerEvents="none" style={[st.pulse, { left: x - NODE / 2, top: y - NODE / 2, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.55] }) }] }]} /> : null}
       <Animated.View style={{ position: "absolute", left: x - NODE / 2, top: y - NODE / 2, transform: [{ translateX: shake }] }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Chapter ${c.chapterNumber}, ${c.title}. ${state}`} accessibilityState={{ disabled: locked }} onPress={press}
-          style={({ pressed }) => [st.node, { backgroundColor: locked ? "#E4EEF3" : done ? color.gold : color.ribbon, borderColor: locked ? color.line : "#FFFFFF" }, pressed && { transform: [{ scale: 0.94 }] }]}>
-          {locked ? <Icon name="lock" size={28} tint={color.soft} /> : <Text maxFontSizeMultiplier={1.1} style={[st.number, { color: done ? color.ink : "#FFFFFF" }]}>{c.chapterNumber}</Text>}
+        <Pressable accessibilityRole="button" accessibilityLabel={`${t("Chapter {n}", { n: c.chapterNumber })}, ${c.title}. ${state}`} accessibilityState={{ disabled: locked }} onPress={press}
+          style={({ pressed }) => [st.node, { backgroundColor: locked ? color.faint : done ? color.gold : color.ribbon, borderColor: locked ? color.line : "#FFFFFF" }, pressed && { transform: [{ scale: 0.94 }] }]}>
+          {locked ? <Icon name="lock" size={28} tint={color.soft} /> : <Text maxFontSizeMultiplier={1.1} style={[st.number, { color: done ? color.onGold : "#FFFFFF" }]}>{c.chapterNumber}</Text>}
         </Pressable>
         {done ? <View style={st.stars}>{[1, 2, 3].map((n) => <Icon key={n} name={n <= c.stars ? "star" : "star-outline"} size={20} tint={color.ink} />)}</View> : null}
       </Animated.View>
       <View pointerEvents="none" style={[st.label, { width: room, top: y - 26 }, left ? { left: 16, alignItems: "flex-end" } : { right: 16 }]}>
         <T kind="strong" numberOfLines={2} style={{ lineHeight: 20, textAlign: left ? "right" : "left", color: locked ? color.soft : color.ink }}>{c.title}</T>
-        {!locked && !done ? <T kind="small" style={{ color: color.ink }}>{c.completedGames.length} of {c.totalGames} games</T> : null}
+        {!locked && !done ? <T kind="small" style={{ color: color.ink }}>{state}</T> : null}
       </View>
     </>
   );
 }
-const st = StyleSheet.create({
+const st = themed(() => ({
   node: { width: NODE, height: NODE, borderRadius: NODE / 2, borderWidth: 5, alignItems: "center", justifyContent: "center" },
   number: { fontFamily: font.heavy, fontSize: 32, lineHeight: 42 },
   pulse: { position: "absolute", width: NODE, height: NODE, borderRadius: NODE / 2, backgroundColor: color.ribbon },
-  stars: { flexDirection: "row", justifyContent: "center", backgroundColor: "#FFFFFF", borderRadius: 10, marginTop: -10, alignSelf: "center", paddingHorizontal: 4 },
+  stars: { flexDirection: "row", justifyContent: "center", backgroundColor: color.card, borderRadius: 10, marginTop: -10, alignSelf: "center", paddingHorizontal: 4 },
   label: { position: "absolute", minHeight: 52, justifyContent: "center" },
-});
+}));

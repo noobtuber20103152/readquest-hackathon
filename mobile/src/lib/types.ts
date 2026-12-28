@@ -9,6 +9,8 @@ export interface Doc {
   fileType: string;
   /** Its pages are pictures, which Sarvam reads. */
   scanned?: boolean;
+  /** The book every new account starts with. */
+  sample?: boolean;
   language: string | null;
   totalPages: number | null;
   totalChapters: number;
@@ -33,11 +35,18 @@ export interface ChapterItem {
   status: ChapterStatus;
   completedGames: GameType[];
   totalGames: number;
+  /** Wins that finish the chapter. */
+  gamesNeeded: number;
+  processingStatus?: string;
   completionPercentage: number;
   stars: number;
   audiobookStatus: "none" | "generating" | "completed" | "failed";
 }
-export interface ChapterDetail extends Omit<ChapterItem, "completedGames" | "totalGames" | "stars"> {
+export interface ChapterDetail extends Omit<ChapterItem, "completedGames" | "totalGames"> {
+  documentTitle: string;
+  wins: number;
+  /** How far the reader got in the text, or null before they open it. */
+  readPercent: number | null;
   summary: string | null;
   keyConcepts: { name: string; explanation: string; page: number | null }[];
   regenerating: boolean;
@@ -54,6 +63,7 @@ export interface GameQueue {
   cycle: number;
 }
 export interface Profile {
+  language?: string | null;
   displayName: string;
   email: string | null;
   totalXP: number;
@@ -73,7 +83,8 @@ export interface QuestTask { gameId: string; gameType: GameType; chapterId: stri
 export interface Dashboard {
   profile: Profile;
   continueReading: Doc[];
-  adventure: { documentId: string; documentTitle: string; chapterId: string; chapterTitle: string; chapterNumber: number; next: { id: string; type: GameType } | null } | null;
+  adventure: { documentId: string; documentTitle: string; chapterId: string; chapterTitle: string; chapterNumber: number; next: { id: string; type: GameType } | null; wins: number; gamesNeeded: number; finished: boolean; started: boolean; sample: boolean } | null;
+  revision: { count: number; ideas: string[] };
   dailyQuest: { day: string; tasks: QuestTask[] };
   recentAchievements: Achievement[];
 }
@@ -87,6 +98,8 @@ export interface Analytics {
 }
 export interface ChapterText {
   title: string; language: string; original: string; paragraphs: string[];
+  /** Where the reader stopped. */
+  paragraph: number;
   /** While it is working, `paragraphs` holds what is translated so far. */
   status: "ready" | "working" | "failed"; progress: number; error: string | null;
   languages: ChapterDetail["language"]["languages"];
@@ -95,6 +108,8 @@ export interface AudioLanguages {
   title: string;
   original: string;
   last: string | null;
+  /** The language chosen for the whole book. */
+  preferred: string;
   languages: { code: string; name: string; nativeName: string; status: "none" | Audiobook["generationStatus"] }[];
 }
 export interface Audiobook {
@@ -146,7 +161,11 @@ export interface Outcome {
   perfect: boolean; seconds: number; replay: boolean; xpEarned: number; level: number; leveledUp: boolean; awards: { label: string; xp: number }[];
   reviews: { prompt: string; answer: string; explanation: string; correct: boolean; page?: number }[];
   achievements: Achievement[]; chapterCompleted: boolean; bookCompleted: boolean; unlockedChapterId: string | null;
+  wins: number; winsNeeded: number; chapterTitle: string; documentTitle: string;
 }
+export interface AudioScript { paragraphs: string[]; starts: { paragraph: number; at: number }[] }
+export interface RevisionRound { id: string; questions: { question: string; options: string[]; concept: string; chapterId: string; chapterTitle: string }[] }
+export interface RevisionResult { correct: boolean; answer: number; explanation: string; finished: boolean; right: number; total: number; xpEarned: number }
 export interface GameProps<T extends GameType> {
   view: Views[T];
   finished: boolean;

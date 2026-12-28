@@ -1,7 +1,8 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Pressable, Text, View } from "react-native";
 import type { Band } from "@/lib/band";
-import { color, font, type IconName } from "@/lib/theme";
+import { t } from "@/lib/i18n";
+import { color, font, type IconName, themed } from "@/lib/theme";
 import { Button, Icon, T } from "../ui";
 
 /** The dark panel the words are performed on. */
@@ -30,19 +31,19 @@ export function Countdown({ ms }: { ms: number }) {
     run.start();
     return () => run.stop();
   }, [left, ms]);
-  return <View accessible accessibilityLabel="Time to answer" style={st.track}><Animated.View style={[st.fill, { width: left.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }]} /></View>;
+  return <View accessible accessibilityLabel={t("Time to answer")} style={st.track}><Animated.View style={[st.fill, { width: left.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }]} /></View>;
 }
 
 export function Choice<V extends string>({ label, value, options, onChange }: { label: string; value: V; options: { value: V; label: string; icon: IconName }[]; onChange: (v: V) => void }) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ gap: 6 }}>
-      <T kind="strong">{label}</T>
+    <View accessibilityRole="radiogroup" accessibilityLabel={t(label)} style={{ gap: 6 }}>
+      <T kind="strong">{t(label)}</T>
       <View style={{ flexDirection: "row", gap: 8 }}>
         {options.map((o) => {
           const on = o.value === value;
           return (
-            <Pressable key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={o.label} onPress={() => onChange(o.value)} style={[st.choice, on && { borderColor: color.ink, backgroundColor: color.goldPale }]}>
-              <Icon name={o.icon} /><T kind="strong">{o.label}</T>
+            <Pressable key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t(o.label)} onPress={() => onChange(o.value)} style={[st.choice, on && { borderColor: color.ink, backgroundColor: color.goldPale }]}>
+              <Icon name={o.icon} /><T kind="strong">{t(o.label)}</T>
             </Pressable>
           );
         })}
@@ -61,9 +62,9 @@ export function Ready({ icon, title, steps, resume, busy, onStart, children }: {
         <Icon name={icon} size={54} tint={color.gold} />
         <T kind="title" style={{ color: "#FFFFFF", textAlign: "center" }}>{title}</T>
       </Stage>
-      {resume ? <T style={{ textAlign: "center" }}>Paused. Pick up where you left off.</T> : (
+      {resume ? <T style={{ textAlign: "center" }}>{t("Paused. Pick up where you left off.")}</T> : (
         <View style={{ gap: 8 }}>
-          {steps.map((s, i) => <View key={s} style={{ flexDirection: "row", gap: 10 }}><T kind="strong" style={{ width: 18 }}>{i + 1}.</T><T style={{ flex: 1 }}>{s}</T></View>)}
+          {steps.map((s, i) => <View key={s} style={{ flexDirection: "row", gap: 10 }}><T kind="strong" style={{ width: 18 }}>{i + 1}.</T><T style={{ flex: 1 }}>{t(s)}</T></View>)}
         </View>
       )}
       {children}
@@ -76,11 +77,11 @@ export function Ready({ icon, title, steps, resume, busy, onStart, children }: {
 export function MicButton({ level, onPress }: { level: number; onPress: () => void }) {
   return (
     <View style={{ alignItems: "center", gap: 6 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Listening. Tap when you've answered" onPress={onPress} style={st.micWrap}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t("Listening. Tap when you've answered")} onPress={onPress} style={st.micWrap}>
         <View style={[st.halo, { transform: [{ scale: 1 + level * 0.45 }] }]} />
         <View style={st.mic}><Icon name="microphone" size={38} tint="#FFFFFF" /></View>
       </Pressable>
-      <T kind="small">Listening. Say it now</T>
+      <T kind="small">{t("Listening. Say it now")}</T>
     </View>
   );
 }
@@ -90,26 +91,26 @@ export function Verdict({ tone, title, children }: { tone: "good" | "bad" | "wai
   return (
     <View accessibilityLiveRegion="polite" style={[st.verdict, { backgroundColor: bg }]}>
       <Icon name={icon} tint={tint} />
-      <View style={{ flex: 1 }}><T kind="strong">{title}</T>{children ? <T>{children}</T> : null}</View>
+      <View style={{ flex: 1 }}><T kind="strong">{t(title)}</T>{children ? <T>{children}</T> : null}</View>
     </View>
   );
 }
 export function Chances({ left, of }: { left: number; of: number }) {
   return (
-    <View style={{ flexDirection: "row" }} accessible accessibilityLabel={`${left} chances left`}>
+    <View style={{ flexDirection: "row" }} accessible accessibilityLabel={t("{n} chances left", { n: left })}>
       {Array.from({ length: of }, (_, i) => <Icon key={i} name={i < left ? "heart" : "heart-outline"} size={19} tint={color.ribbon} />)}
     </View>
   );
 }
 export function Streak({ count }: { count: number }) {
   return (
-    <View accessible accessibilityLabel={`Streak ${count}`} style={[st.streak, count > 1 && { backgroundColor: color.gold }]}>
-      <Icon name="fire" size={18} tint={count > 1 ? color.ink : color.soft} /><T kind="strong" style={{ color: count > 1 ? color.ink : color.soft }}>{count > 1 ? `${count} in a row` : "Streak"}</T>
+    <View accessible accessibilityLabel={`${t("Streak")} ${count}`} style={[st.streak, count > 1 && { backgroundColor: color.gold }]}>
+      <Icon name="fire" size={18} tint={count > 1 ? color.onGold : color.soft} /><T kind="strong" style={{ color: count > 1 ? color.onGold : color.soft }}>{count > 1 ? t("{n} in a row", { n: count }) : t("Streak")}</T>
     </View>
   );
 }
-const st = StyleSheet.create({
-  stage: { backgroundColor: color.ink, borderRadius: 16, padding: 20, minHeight: 190, alignItems: "center", justifyContent: "center", gap: 12 },
+const st = themed(() => ({
+  stage: { backgroundColor: color.stage, borderRadius: 16, padding: 20, minHeight: 190, alignItems: "center", justifyContent: "center", gap: 12 },
   lyric: { fontFamily: font.display, textAlign: "center" },
   track: { height: 8, borderRadius: 4, backgroundColor: color.line, overflow: "hidden" },
   fill: { height: 8, backgroundColor: color.ribbon },
@@ -119,4 +120,4 @@ const st = StyleSheet.create({
   mic: { width: 80, height: 80, borderRadius: 40, backgroundColor: color.ribbon, alignItems: "center", justifyContent: "center" },
   verdict: { flexDirection: "row", gap: 10, padding: 12, borderRadius: 12, alignItems: "center", minHeight: 56 },
   streak: { flexDirection: "row", gap: 4, alignItems: "center", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 14, backgroundColor: color.card },
-});
+}));

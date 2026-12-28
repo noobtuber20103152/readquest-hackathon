@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { color, font, GAMES } from "@/lib/theme";
+import { Pressable, Text, View } from "react-native";
+import { color, font, GAMES, themed } from "@/lib/theme";
 import type { ChapterDetail, GameType } from "@/lib/types";
 import { Icon } from "./ui";
 
@@ -40,12 +40,12 @@ export function Shelf({ games, order, next, onOpen }: { games?: Volume[]; order?
     </View>
   );
 }
-const st = StyleSheet.create({
+const st = themed(() => ({
   row: { flexDirection: "row", alignItems: "flex-end", gap: 5, paddingHorizontal: 10 },
   volume: { flex: 1, borderTopLeftRadius: 3, borderTopRightRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 2, gap: 6 },
   band: { position: "absolute", top: 10, left: 0, right: 0, height: 2, opacity: 0.45 },
   name: { fontFamily: font.display, fontSize: 14, lineHeight: 18, textAlign: "center" },
-  board: { height: 10, backgroundColor: color.ink, borderRadius: 3 },
+  board: { height: 10, backgroundColor: color.board, borderRadius: 3 },
   ribbon: { position: "absolute", top: 0, right: 8, width: 22, height: 34, backgroundColor: color.ribbon, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderTopWidth: 0, borderColor: "#FFFFFF" },
-  next: { position: "absolute", bottom: 8, width: 26, height: 5, borderRadius: 3, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: color.ink },
-});
+  next: { position: "absolute", bottom: 8, width: 26, height: 5, borderRadius: 3, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: color.onGold },
+}));
