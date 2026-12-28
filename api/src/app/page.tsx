@@ -23,9 +23,18 @@ export default function Home() {
   const size = release?.size ? `${Math.round(release.size / 1_000_000)} MB. ` : "";
   return (
     <>
+      <aside id="judges" className={s.judges} aria-label="Demo account for judges">
+        <div className={s.wrap}>
+          <p><strong>For judges</strong> Install the app and sign in with this demo account.</p>
+          <dl className={s.login}>
+            <div><dt>Email</dt><dd>{DEMO.email}</dd><Copy text={DEMO.email} label="email" /></div>
+            <div><dt>Password</dt><dd>{DEMO.password}</dd><Copy text={DEMO.password} label="password" /></div>
+          </dl>
+        </div>
+      </aside>
       <header className={`${s.wrap} ${s.top}`}>
         <a className={s.brand} href="#top" id="top"><Image src={icon} width={40} height={40} alt="" />ReadQuest</a>
-        <nav aria-label="Page"><a href="#how">How it works</a><a href="#install">Install</a><a href="#judges">For judges</a></nav>
+        <nav aria-label="Page"><a href="#how">How it works</a><a href="#install">Install</a></nav>
       </header>
       <main>
         <Shelf>
@@ -76,17 +85,6 @@ export default function Home() {
                 <p>Scan this with your phone to download the app.</p>
               </div>
             ) : null}
-          </div>
-        </section>
-
-        <section id="judges" className={`${s.section} ${s.judges}`}>
-          <div className={s.wrap}>
-            <h2>Judging ReadQuest?</h2>
-            <p className={s.lead}>Install the app, choose “I already have an account” and sign in with the demo account.</p>
-            <dl className={s.login}>
-              <div><dt>Email</dt><dd>{DEMO.email}</dd><Copy text={DEMO.email} label="email" /></div>
-              <div><dt>Password</dt><dd>{DEMO.password}</dd><Copy text={DEMO.password} label="password" /></div>
-            </dl>
           </div>
         </section>
       </main>
