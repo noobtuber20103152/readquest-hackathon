@@ -83,18 +83,19 @@ describe("a new reader", () => {
     expect((await ok("GET", "/api/users/me/dashboard", undefined, `${uid}b`)).adventure.documentId).not.toBe(sample);
   });
 
-  it("applies the first choice of language to the books already there, and later ones to new books only", async () => {
-    expect((await ok("GET", "/api/users/me")).language).toBeNull();
-    expect((await ok("PATCH", "/api/users/me", { language: "hi" })).language).toBe("hi");
+  it("keeps one language for each book, and leaves it alone when only the app changes", async () => {
+    await ok("PATCH", "/api/users/me", { language: "hi" }); // Sent by an app from before the two were separate.
+    expect((await ok("GET", `/api/chapters/${chapter}`)).language.current).toBe("en");
+    expect((await ok("GET", `/api/chapters/${chapter}/text`)).language).toBe("en");
+    await ok("POST", `/api/documents/${sample}/language`, { language: "hi" });
     expect((await ok("GET", `/api/chapters/${chapter}`)).language.current).toBe("hi");
     expect((await ok("GET", `/api/chapters/${chapter}/text`)).language).toBe("hi");
     expect((await ok("GET", `/api/chapters/${chapter}/audiobook`)).preferred).toBe("hi");
     await until(`/api/chapters/${chapter}`, (c) => c.language.status === "ready");
     await until(`/api/chapters/${chapter}/text`, (c) => c.status === "ready");
     await ok("POST", `/api/documents/${sample}/language`, { language: "en" });
-    await ok("PATCH", "/api/users/me", { language: "ta" });
     expect((await ok("GET", `/api/chapters/${chapter}`)).language.current).toBe("en");
-    expect((await call("PATCH", "/api/users/me", { language: "fr" })).status).toBe(400);
+    expect((await call("POST", `/api/documents/${sample}/language`, { language: "fr" })).status).toBe(400);
     expect((await call("POST", `/api/documents/${sample}/language`, { language: "hi" }, "mallory")).status).toBe(404);
   });
 
@@ -174,8 +175,8 @@ describe("a new reader", () => {
     expect((await call("GET", `/api/chapters/${documentId}-c001/text`)).status).toBe(200);
     const done = await until(`/api/documents/${documentId}/status`, (s) => s.processingStatus === "completed");
     expect(done.currentChapterId).toBe(`${documentId}-c001`);
-    // It starts in the language chosen for the app.
-    expect((await ok("GET", `/api/chapters/${documentId}-c001`)).language.current).toBe("ta");
+    // It starts in its own language, whatever the app is in.
+    expect((await ok("GET", `/api/chapters/${documentId}-c001`)).language.current).toBe("en");
   });
 
   it("waits for the next chapter when a reader is faster than the book", async () => {

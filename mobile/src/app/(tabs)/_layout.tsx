@@ -2,11 +2,10 @@ import { Tabs } from "expo-router";
 import { useEffect } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui";
-import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { planReminders, syncDevice } from "@/lib/notifications";
 import { usePrefs } from "@/lib/prefs";
-import { queryClient, useDashboard } from "@/lib/queries";
+import { useDashboard } from "@/lib/queries";
 import { color, font, type IconName } from "@/lib/theme";
 
 const TABS: [name: string, title: string, icon: IconName][] = [
@@ -14,15 +13,9 @@ const TABS: [name: string, title: string, icon: IconName][] = [
 ];
 export default function TabLayout() {
   const { bottom } = useSafeAreaInsets();
-  const { language, reminder } = usePrefs();
+  const { reminder } = usePrefs();
   const profile = useDashboard().data?.profile;
-  const saved = profile?.language;
   const { streak, activeToday } = profile ?? {};
-  // The language is chosen before signing in, so the account learns it here. An older API doesn't send one.
-  useEffect(() => {
-    if (saved === undefined || saved === language) return;
-    api("PATCH", "/users/me", { language }).then(() => queryClient.invalidateQueries()).catch(() => {});
-  }, [saved, language]);
   useEffect(() => {
     syncDevice();
   }, []);

@@ -4,7 +4,7 @@ Upload a book, and every chapter becomes eleven games, an audiobook and a stop o
 
 ## Getting started in the app
 
-A new reader chooses a language once, and the app's buttons, books, audio and games all use it. Every new account starts with a short sample book, so there is something to read and play before the first upload. A book opens as soon as its first chapter is ready.
+Every new account starts with a short sample book, so there is something to read and play before the first upload. A book opens as soon as its first chapter is ready.
 
 Read a chapter, then win five of its games to open the next one. The other games are optional and earn stars. If a chapter has fewer than five games, winning all of them is enough.
 
@@ -13,6 +13,8 @@ Read a chapter, then win five of its games to open the next one. The other games
 Concept Rap, Antakshari and Spot the Lie. Sarvam 105B writes them, Bulbul performs them and Saaras listens to spoken answers.
 
 ## Reading and listening
+
+Settings changes the language of the app's own buttons. Books are separate: each opens in its own language until you change it on one of its chapters.
 
 Read or hear any chapter in English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu, whatever language the book is in. Sarvam Translate writes the translation and Bulbul reads it aloud. Reading starts as soon as the first paragraphs are ready.
 

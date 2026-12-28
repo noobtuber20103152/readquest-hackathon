@@ -9,12 +9,11 @@ import { StatusBar } from "expo-status-bar";
 import { Fragment, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ChooseLanguage } from "@/components/choose-language";
 import { Empty, Screen } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { isConfigured } from "@/lib/firebase";
 import { listenForTaps } from "@/lib/notifications";
-import { loadPrefs, useLook, usePrefs } from "@/lib/prefs";
+import { loadPrefs, useLook } from "@/lib/prefs";
 import { queryClient } from "@/lib/queries";
 import { color, isDark } from "@/lib/theme";
 
@@ -24,13 +23,12 @@ function Routes() {
   const { user, ready } = useAuth();
   const [loaded, failed] = useFonts({ Baloo2_700Bold, Baloo2_800ExtraBold, Hind_400Regular, Hind_600SemiBold, Literata_400Regular });
   const [remembered, setRemembered] = useState(false);
-  const { language } = usePrefs();
   const look = useLook();
   const show = ready && remembered && (loaded || !!failed);
   useEffect(() => {
     loadPrefs().then(() => setRemembered(true));
   }, []);
-  const reading = show && !!user && !!language;
+  const reading = show && !!user;
   useEffect(() => (reading ? listenForTaps() : undefined), [reading]);
   useEffect(() => {
     if (show) SplashScreen.hideAsync().catch(() => {});
@@ -47,7 +45,6 @@ function Routes() {
       </Screen>
     );
   }
-  if (!language) return <Fragment key={look}><StatusBar style={isDark() ? "light" : "dark"} /><ChooseLanguage /></Fragment>;
   return (
     <>
     <StatusBar key={look} style={isDark() ? "light" : "dark"} />

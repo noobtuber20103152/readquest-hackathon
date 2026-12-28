@@ -26,7 +26,7 @@ export default function Settings() {
   return (
     <Screen back title="Settings">
       <T kind="heading" style={{ marginBottom: 6 }}>{t("Language")}</T>
-      <T kind="small" style={{ marginBottom: 10 }}>{t("Used for the app's buttons and for books you add from now on. To change a book you already have, use the language button on its chapters.")}</T>
+      <T kind="small" style={{ marginBottom: 10 }}>{t("Only for the app's own words. Every book keeps its own language, which you change with the language button on its chapters.")}</T>
       <Button kind="plain" icon="translate" label={LANGUAGES.find((l) => l.code === prefs.language)?.nativeName ?? "English"} onPress={() => setChoosing(true)} />
 
       <T kind="heading" style={s.section}>{t("Look and sound")}</T>
@@ -45,9 +45,8 @@ export default function Settings() {
       {hasPassword ? <Button kind="plain" label="Change password" busy={reset.isPending} onPress={() => reset.mutate()} style={{ marginBottom: 10 }} /> : null}
       <Button kind="plain" label="Log out" icon="logout" onPress={() => signOut()} />
       <LanguageSheet visible={choosing} onClose={() => setChoosing(false)}>
-        <LanguageList languages={LANGUAGES} selected={prefs.language ?? "en"} onChoose={(language) => {
+        <LanguageList languages={LANGUAGES} selected={prefs.language} onChoose={(language) => {
           setChoosing(false);
-          api("PATCH", "/users/me", { language }).catch(() => {}); // Home sends it again if this one is lost.
           setPrefs({ language });
         }} />
       </LanguageSheet>
@@ -84,8 +83,8 @@ function Notifications({ streak, activeToday }: { streak: number; activeToday: b
   );
 }
 const Row = ({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) => (
-  <View style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 56, borderBottomWidth: 1, borderBottomColor: color.line }}>
+  <View style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 60, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: color.line }}>
     <T style={{ flex: 1 }}>{label}</T>
-    <Switch accessibilityLabel={label} value={on} onValueChange={onChange} trackColor={{ true: color.leaf, false: color.line }} thumbColor="#FFFFFF" />
+    <Switch style={{ alignSelf: "center" }} accessibilityLabel={label} value={on} onValueChange={onChange} trackColor={{ true: color.leaf, false: color.line }} thumbColor="#FFFFFF" />
   </View>
 );

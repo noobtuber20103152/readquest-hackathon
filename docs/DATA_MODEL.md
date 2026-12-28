@@ -4,7 +4,7 @@ Only the API writes. IDs contain their parents: document `d…`, chapter `d…-c
 
 | Path | Holds |
 |---|---|
-| `users/{uid}` | Name, `totalXP`, `currentLevel`, `readingStreak`, `lastActiveDay`, `achievementIds`, running totals in `stats`, `language` for new books, `pushTokens` of the phones that want notifications, `sampleBook` once it has been added |
+| `users/{uid}` | Name, `totalXP`, `currentLevel`, `readingStreak`, `lastActiveDay`, `achievementIds`, running totals in `stats`, `pushTokens` of the phones that want notifications, `sampleBook` once it has been added |
 | `…/documents/{id}` | Title, file details, `processingStatus`, `processingProgress`, `processingError`, `totalChapters`, `completedChapters`, `currentChapterId`, `sample` for the sample book, `readLanguage` when it isn't the book's own |
 | `…/documents/{id}/chapters/{id}` | Number, title, pages, summary, `keyConcepts`, `games` (ready or unavailable), `audiobookStatus`, `gameLanguage` when it isn't the book's own, `translations.{language}` (status, progress, title, games), `readings.{language}` (status and progress of the translated text) |
 | `…/chapters/{id}/games/{id}` | `gameContent` as a JSON string, `status`, `plays`. **Contains answers** |

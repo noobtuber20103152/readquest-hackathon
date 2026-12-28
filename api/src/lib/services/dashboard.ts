@@ -18,7 +18,7 @@ export async function profile(caller: Caller) {
   const today = dayIn(caller.timezone);
   const s = me.stats ?? {};
   return {
-    uid: caller.uid, displayName: me.displayName, email: me.email, photoURL: me.photoURL, language: (me.language ?? null) as string | null, totalXP: me.totalXP, level: me.currentLevel,
+    uid: caller.uid, displayName: me.displayName, email: me.email, photoURL: me.photoURL, totalXP: me.totalXP, level: me.currentLevel,
     levelStart: levelStart(me.currentLevel), nextLevelAt: levelStart(me.currentLevel + 1),
     // A streak still counts today until the day is over.
     streak: me.lastActiveDay && me.lastActiveDay >= daysAgo(today, 1) ? me.readingStreak : 0, activeToday: me.lastActiveDay === today, longestStreak: me.longestStreak ?? 0,

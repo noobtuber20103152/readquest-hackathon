@@ -42,8 +42,8 @@ export function Choice<V extends string>({ label, value, options, onChange }: { 
         {options.map((o) => {
           const on = o.value === value;
           return (
-            <Pressable key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t(o.label)} onPress={() => onChange(o.value)} style={[st.choice, on && { borderColor: color.ink, backgroundColor: color.goldPale }]}>
-              <Icon name={o.icon} /><T kind="strong">{t(o.label)}</T>
+            <Pressable key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t(o.label)} onPress={() => onChange(o.value)} style={[st.choice, options.length > 2 && st.stacked, on && { borderColor: color.ink, backgroundColor: color.goldPale }]}>
+              <Icon name={o.icon} /><T kind="strong" style={[{ textAlign: "center" }, options.length < 3 && { flexShrink: 1 }]}>{t(o.label)}</T>
             </Pressable>
           );
         })}
@@ -115,6 +115,8 @@ const st = themed(() => ({
   track: { height: 8, borderRadius: 4, backgroundColor: color.line, overflow: "hidden" },
   fill: { height: 8, backgroundColor: color.ribbon },
   choice: { flex: 1, minHeight: 50, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", borderRadius: 12, borderWidth: 2, borderColor: color.line, backgroundColor: color.card, paddingHorizontal: 8 },
+  /** Three or more side by side are too narrow for a label beside its icon. */
+  stacked: { flexDirection: "column", justifyContent: "flex-start", gap: 4, paddingVertical: 10, paddingHorizontal: 6 },
   micWrap: { width: 116, height: 116, alignItems: "center", justifyContent: "center" },
   halo: { position: "absolute", width: 80, height: 80, borderRadius: 40, backgroundColor: color.ribbon, opacity: 0.22 },
   mic: { width: 80, height: 80, borderRadius: 40, backgroundColor: color.ribbon, alignItems: "center", justifyContent: "center" },

@@ -5,8 +5,8 @@ import { applyLanguage } from "./i18n";
 import { applyTheme } from "./theme";
 
 export interface Prefs {
-  /** The app's language, and the one new books open in. Null until the reader chooses. */
-  language: string | null;
+  /** The language of the app's own words. Every book has its own. */
+  language: string;
   theme: "light" | "dark" | "phone";
   sounds: boolean;
   /** An evening reminder on days without any reading or play. */
@@ -16,7 +16,7 @@ export interface Prefs {
   learned: string[];
 }
 const KEY = "prefs";
-let prefs: Prefs = { language: null, theme: "phone", sounds: true, reminder: true, bookReady: true, learned: [] };
+let prefs: Prefs = { language: "en", theme: "phone", sounds: true, reminder: true, bookReady: true, learned: [] };
 let look = 0;
 const listeners = new Set<() => void>();
 const subscribe = (f: () => void) => {
@@ -26,7 +26,7 @@ const subscribe = (f: () => void) => {
 const night = () => (prefs.theme === "phone" ? Appearance.getColorScheme() === "dark" : prefs.theme === "dark");
 function show() {
   applyTheme(night());
-  applyLanguage(prefs.language ?? "en");
+  applyLanguage(prefs.language);
   look++;
 }
 

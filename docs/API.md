@@ -39,7 +39,7 @@ Errors look like `{ "error": { "code": "chapter_locked", "message": "Finish the 
 | GET | `/games/:id/lines/:key?session=` | | A playable URL for one spoken line of an audio game. Records it the first time |
 | GET | `/games/:id/lines/:key/audio?session=` | | Audio relay for storage without signed URLs (local only) |
 | POST | `/games/:id/complete` | `sessionId` | Scores a finished game. Safe to repeat |
-| GET, PATCH | `/users/me` | `displayName?, language?` | Profile. `language` is used for new books |
+| GET, PATCH | `/users/me` | `displayName` | Profile |
 | POST, DELETE | `/users/me/push` | `token` | Adds or removes a phone that hears when a book is ready |
 | POST | `/revision` | | Starts a short set of questions on ideas the reader keeps missing |
 | POST | `/revision/:id` | `index, option` | Answers one of them |

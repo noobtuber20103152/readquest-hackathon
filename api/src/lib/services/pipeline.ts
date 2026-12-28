@@ -5,7 +5,6 @@ import { ProcessingError } from "../errors";
 import { chunkText, detectChapters } from "../docs/chapters";
 import { countWords, extractDocument, ScannedPdf, type ExtractedDocument, type FileType } from "../docs/extract";
 import { SourceText } from "../games/grounding";
-import { preferredFor } from "../languages";
 import type { ChapterKnowledge } from "../games/knowledge";
 import { GAME_TYPES, type GameType } from "../games/types";
 import { chapterIdFor, chapterRef, chapters, documentIdOf, documentRef, gameIdFor, user } from "../paths";
@@ -69,22 +68,19 @@ export async function runDocumentJob({ uid, targetId: documentId, checkpoint, pr
     if (found.length > env().MAX_CHAPTERS) {
       throw new ProcessingError("too_many_chapters", `This document has ${found.length} chapters. The limit is ${env().MAX_CHAPTERS}. Split it into smaller files.`, false);
     }
-    // A new book starts in the language its reader chose for the app.
-    const preferred = preferredFor((await user(uid).get()).data()?.language, extracted.language);
     for (const [i, c] of found.entries()) {
       const id = chapterIdFor(documentId, i + 1);
       const stored: StoredChapter = { text: c.text, pages: c.pages, language: extracted.language };
       await saveJson(files.chapter(uid, documentId, id), stored);
       const words = countWords(c.text);
       await chapters(uid, documentId).doc(id).set({
-        gameLanguage: preferred,
         chapterId: id, documentId, chapterNumber: i + 1, title: c.title, untitled: c.untitled, summary: null,
         startPage: extracted.paged ? c.startPage : null, endPage: extracted.paged ? c.endPage : null,
         wordCount: words, estimatedReadingTime: Math.max(1, Math.round(words / 220)), keyConcepts: [], games: {},
         processingStatus: "pending", embedded: false, audiobookStatus: "none", createdAt: Timestamp.now(),
       });
     }
-    await report("generating_content", 22, { totalChapters: found.length, completedChapters: 0, readLanguage: preferred });
+    await report("generating_content", 22, { totalChapters: found.length, completedChapters: 0 });
     checkpoint();
   }
 
