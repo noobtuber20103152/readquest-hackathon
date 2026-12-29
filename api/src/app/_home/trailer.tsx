@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import s from "./home.module.css";
 
-const VIDEO = "https://drive.google.com/file/d/1iv_BZckWJuTkKyuIVXvFl0rmQWTW_sMA";
+const VIDEO = "https://drive.google.com/file/d/1M4VZqgNXsjO0KxG_pDYPXLFae-G592W3";
 
 /** Plays the trailer over the page. Without JavaScript it is a link to the video. */
 export function Trailer() {
