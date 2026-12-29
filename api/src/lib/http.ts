@@ -126,8 +126,11 @@ export async function spendDailyQuota(uid: string, kind: string, limit: number, 
   });
 }
 
-/** True for the Expo app running in a browser during development. */
-export const fromBrowser = (req: NextRequest) => !!process.env.WEB_ORIGIN && req.headers.get("origin") === process.env.WEB_ORIGIN;
+/** True for the app running in a browser: on this website, or from Expo during development. Phones send no origin. */
+export const fromBrowser = (req: NextRequest) => {
+  const origin = req.headers.get("origin");
+  return !!origin && (origin === process.env.WEB_ORIGIN || origin.replace(/^https?:\/\//, "") === req.headers.get("host"));
+};
 
 export const dayIn = (timezone: string, date = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(date);
 

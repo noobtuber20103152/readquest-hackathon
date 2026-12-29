@@ -10,6 +10,9 @@ import { files, storage } from "../storage";
 import { deleteDocumentVectors } from "../vectors";
 import { enqueue, resumeIfStalled } from "./jobs";
 
+/** Vercel turns away requests larger than 4.5 MB. */
+const MAX_RELAY_MB = 4;
+
 /** `relay` sends the file through the API. Browsers need it, because the bucket only accepts them after extra setup. */
 export async function createUpload(uid: string, input: { fileName: string; fileSize: number; language?: string }, relay = false) {
   const ext = input.fileName.toLowerCase().split(".").pop() ?? "";
@@ -17,6 +20,9 @@ export async function createUpload(uid: string, input: { fileName: string; fileS
   const fileType = ext as FileType;
   const maxBytes = env().MAX_UPLOAD_MB * 1024 * 1024;
   if (input.fileSize > maxBytes) throw new ApiError(413, "too_large", `That file is larger than ${env().MAX_UPLOAD_MB} MB.`);
+  if (relay && process.env.VERCEL && input.fileSize > MAX_RELAY_MB * 1024 * 1024) {
+    throw new ApiError(413, "too_large", `In the browser, files can be up to ${MAX_RELAY_MB} MB. Use the Android app for larger books.`);
+  }
   await spendDailyQuota(uid, "uploads", env().UPLOADS_PER_DAY);
   const id = `d${BigInt(`0x${randomBytes(12).toString("hex")}`).toString(36).padStart(19, "0")}`;
   const storagePath = files.original(uid, id, fileType);

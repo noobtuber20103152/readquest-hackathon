@@ -28,6 +28,8 @@
 .button { display: inline-block; padding: 15px 26px 13px; border-radius: 14px; background: var(--ribbon); color: #fff; font: 700 1.25rem/1.2 var(--display); text-decoration: none; box-shadow: 0 5px 0 var(--ribbon-dark); }
 .button:hover { background: #c41a43; }
 .button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ribbon-dark); }
+/* The second way in, beside a louder one. */
+.also { padding-block: 10px; font: 700 1.25rem/1.2 var(--display); text-underline-offset: 5px; }
 .soon { background: var(--line); color: var(--ink); box-shadow: none; }
 /* The trailer explains the whole app, so it is the loudest thing after the headline. */
 .watch { display: inline-flex; align-items: center; gap: 16px; padding: 14px 30px 14px 16px; border-radius: 20px; background: var(--gold); color: var(--ink); font-size: 1.625rem; line-height: 1.1; box-shadow: 0 6px 0 #c98a00; }

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { renderSVG } from "uqr";
 import { LANGUAGES } from "@/lib/languages";
 import { release } from "@/lib/release";
-import { Copy } from "./_home/copy";
+import { DemoLogin } from "./_home/demo";
 import s from "./_home/home.module.css";
 import { Shelf } from "./_home/shelf";
 import { Trailer } from "./_home/trailer";
@@ -11,12 +11,9 @@ import icon from "./icon.png";
 /** Vercel gives the site's own address while it builds. */
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "sarvamapi.vercel.app";
 
-/** An account with books already in it, shown to everyone on purpose. Nothing private belongs in it. */
-const DEMO = { email: "readquest@demo.com", password: "readquest" };
-
-function Download() {
+function Download({ quiet = false }) {
   if (!release) return <span className={`${s.button} ${s.soon}`}>The Android app is coming soon</span>;
-  return <a className={s.button} href="/download">Download for Android</a>;
+  return <a className={quiet ? s.also : s.button} href="/download">Download for Android</a>;
 }
 
 export default function Home() {
@@ -24,11 +21,8 @@ export default function Home() {
     <>
       <aside id="judges" className={s.judges} aria-label="Demo account for judges">
         <div className={s.wrap}>
-          <p><strong>For judges</strong> Install the app and sign in with this demo account.</p>
-          <dl className={s.login}>
-            <div><dt>Email</dt><dd>{DEMO.email}</dd><Copy text={DEMO.email} label="email" /></div>
-            <div><dt>Password</dt><dd>{DEMO.password}</dd><Copy text={DEMO.password} label="password" /></div>
-          </dl>
+          <p><strong>For judges</strong> <a href="/try">Try the app in your browser</a> or install it, and sign in with this demo account.</p>
+          <DemoLogin />
         </div>
       </aside>
       <header className={`${s.wrap} ${s.top}`}>
@@ -41,7 +35,8 @@ export default function Home() {
           <p>Add your own book, and ReadQuest turns every chapter into eleven games made from its pages.</p>
           <div className={s.get}>
             <Trailer />
-            <Download />
+            <a className={s.button} href="/try">Try it in your browser</a>
+            <Download quiet />
           </div>
         </Shelf>
 

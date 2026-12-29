@@ -5,6 +5,8 @@ import { auth } from "./firebase";
 
 /** In development the API runs on the same computer as Expo, so its address can be worked out. */
 function baseUrl(): string {
+  // The finished web app is served by the API itself.
+  if (Platform.OS === "web" && !__DEV__) return window.location.origin;
   const set = process.env.EXPO_PUBLIC_API_URL;
   if (set) return set.replace(/\/$/, "");
   const host = Constants.expoConfig?.hostUri?.split(":")[0];
