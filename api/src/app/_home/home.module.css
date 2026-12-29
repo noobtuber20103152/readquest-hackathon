@@ -4,7 +4,8 @@
 /* The demo account comes before everything else, so nobody judging the app can miss it. */
 .judges { background: var(--gold); }
 .judges > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding-block: 14px; }
-.judges p { line-height: 1.35; }
+.judges p { flex: 1 1 300px; line-height: 1.35; }
+.judges a { font-weight: 600; text-underline-offset: 3px; }
 .judges strong { display: block; font: 800 1.5rem/1.1 var(--display); }
 .login { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 0; }
 .login div { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 12px; background: var(--card); }
@@ -99,6 +100,12 @@
 .foot p { max-width: 46rem; }
 .foot p + p { margin-top: 10px; }
 
+/* Too narrow for one row, so the login fills a row of its own. */
+@media (max-width: 1070px) {
+  .judges .login { width: 100%; }
+  .judges .login div { flex: 1 1 260px; }
+  .judges .login button { margin-left: auto; }
+}
 @media (max-width: 860px) {
   .top nav a:first-child { display: none; }
   .login { width: 100%; }

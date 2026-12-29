@@ -21,7 +21,7 @@ export default function Home() {
     <>
       <aside id="judges" className={s.judges} aria-label="Demo account for judges">
         <div className={s.wrap}>
-          <p><strong>For judges</strong> <a href="/try">Try the app in your browser</a> or install it, and sign in with this demo account.</p>
+          <p><strong>For judges</strong> <a href="/try">Try the app in your browser</a> or install it. Sign in with this demo account.</p>
           <DemoLogin />
         </div>
       </aside>
